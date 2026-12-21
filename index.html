@@ -97,6 +97,13 @@ input,select{font-family:inherit}
 }
 .icon-btn:hover{background:rgba(255,255,255,.13)}
 .icon-btn svg{width:22px;height:22px}
+.topbar-actions,.head-actions{display:flex;align-items:center;gap:8px}
+.music-toggle .mus-off{display:none}
+.music-toggle.off .mus-on{display:none}
+.music-toggle.off .mus-off{display:block}
+.music-toggle.off{color:var(--muted)}
+.music-toggle:not(.off){color:#e9d5ff;border-color:rgba(167,139,250,.5);background:rgba(139,92,246,.2)}
+.music-toggle:not(.off):hover{background:rgba(139,92,246,.32)}
 .chip{
   display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
   background:rgba(255,255,255,.08);border:1px solid var(--stroke);
@@ -155,6 +162,7 @@ input,select{font-family:inherit}
 .screen-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}
 .screen-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
 .head-spacer{width:44px;flex:0 0 auto}
+.result-head{padding-top:4px;margin-bottom:8px}
 .screen-lead{color:var(--muted);margin:10px 0 18px;font-size:15px;line-height:1.5}
 
 /* ---------- category select ---------- */
@@ -499,10 +507,16 @@ input,select{font-family:inherit}
   <section id="screen-home" class="screen">
     <header class="topbar">
       <div class="brand"><span class="brand-mark" aria-hidden="true">?</span><span>БрейнБум</span></div>
-      <button id="sound-toggle" class="icon-btn" type="button" aria-label="Звук вкл/выкл" title="Звук">
-        <svg class="snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-        <svg class="snd-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
-      </button>
+      <div class="topbar-actions">
+        <button id="sound-toggle" class="icon-btn" type="button" aria-label="Звуковые эффекты вкл/выкл" title="Звуковые эффекты">
+          <svg class="snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg class="snd-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+        </button>
+        <button class="icon-btn music-toggle" type="button" aria-label="Выключить музыку" title="Музыка: вкл" aria-pressed="true">
+          <svg class="mus-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <svg class="mus-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m3 3 18 18"/></svg>
+        </button>
+      </div>
     </header>
 
     <div class="hero">
@@ -543,7 +557,10 @@ input,select{font-family:inherit}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       </button>
       <h2>Новая игра</h2>
-      <span class="head-spacer"></span>
+      <button class="icon-btn music-toggle" type="button" aria-label="Выключить музыку" title="Музыка: вкл" aria-pressed="true">
+        <svg class="mus-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <svg class="mus-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m3 3 18 18"/></svg>
+      </button>
     </header>
     <p class="screen-lead">Выбери тему, количество вопросов и время на ответ.</p>
     <div class="setup-panel">
@@ -569,6 +586,10 @@ input,select{font-family:inherit}
         <span id="game-cat" class="chip"></span>
         <span id="game-room" class="chip room-chip hidden"></span>
       </div>
+      <button class="icon-btn music-toggle" type="button" aria-label="Выключить музыку" title="Музыка: вкл" aria-pressed="true">
+        <svg class="mus-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <svg class="mus-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m3 3 18 18"/></svg>
+      </button>
       <div class="game-score" id="game-score">0</div>
     </header>
     <div class="progress-track"><div id="game-progress" class="progress-fill"></div></div>
@@ -609,6 +630,13 @@ input,select{font-family:inherit}
 
   <!-- ================= RESULT (solo + multiplayer) ================= -->
   <section id="screen-result" class="screen">
+    <header class="screen-head result-head">
+      <h2>Результат</h2>
+      <button class="icon-btn music-toggle" type="button" aria-label="Выключить музыку" title="Музыка: вкл" aria-pressed="true">
+        <svg class="mus-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <svg class="mus-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m3 3 18 18"/></svg>
+      </button>
+    </header>
     <div id="result-body" class="result-body"></div>
   </section>
 
@@ -619,7 +647,10 @@ input,select{font-family:inherit}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       </button>
       <h2>Игра с друзьями</h2>
-      <span class="head-spacer"></span>
+      <button class="icon-btn music-toggle" type="button" aria-label="Выключить музыку" title="Музыка: вкл" aria-pressed="true">
+        <svg class="mus-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <svg class="mus-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m3 3 18 18"/></svg>
+      </button>
     </header>
     <p class="screen-lead">Создай комнату и отправь друзьям код или ссылку — они смогут зайти с любого устройства.</p>
     <label class="field">
@@ -653,7 +684,13 @@ input,select{font-family:inherit}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       </button>
       <h2>Лобби</h2>
-      <span id="lobby-role" class="chip">Ведущий</span>
+      <div class="head-actions">
+        <span id="lobby-role" class="chip">Ведущий</span>
+        <button class="icon-btn music-toggle" type="button" aria-label="Выключить музыку" title="Музыка: вкл" aria-pressed="true">
+          <svg class="mus-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <svg class="mus-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m3 3 18 18"/></svg>
+        </button>
+      </div>
     </header>
 
     <div class="room-card">
@@ -1205,11 +1242,21 @@ const el = {};
 /* ==================== звук ==================== */
 const Sound = {
   ctx: null,
-  init: function () {
+  ensure: function () {
     if (!this.ctx) {
       try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; }
     }
-    if (this.ctx && this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      try {
+        const p = this.ctx.resume();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+    return this.ctx;
+  },
+  init: function () {
+    const ctx = this.ensure();
+    if (ctx) Music.sync();
   },
   on: function () { return !S.profile || S.profile.sound !== false; },
   tone: function (freq, dur, type, vol, delay, slideTo) {
@@ -1243,7 +1290,7 @@ const Sound = {
 
 /* ==================== профиль ==================== */
 function defaultProfile() {
-  return { name: '', sound: true, count: 10, time: 25, bestScore: 0, bestByCat: {}, stats: { games: 0, correct: 0, answered: 0, bestStreak: 0 } };
+  return { name: '', sound: true, music: true, count: 10, time: 25, bestScore: 0, bestByCat: {}, stats: { games: 0, correct: 0, answered: 0, bestStreak: 0 } };
 }
 function loadProfile() {
   let p = null;
@@ -1252,6 +1299,7 @@ function loadProfile() {
   if (!p || typeof p !== 'object') return out;
   out.name = typeof p.name === 'string' ? p.name.slice(0, 18) : '';
   out.sound = p.sound !== false;
+  out.music = p.music !== false;
   out.count = COUNT_OPTIONS.indexOf(p.count) >= 0 ? p.count : 10;
   out.time = TIME_OPTIONS.indexOf(p.time) >= 0 ? p.time : 25;
   out.bestScore = Math.max(0, Number(p.bestScore) || 0);
@@ -1391,14 +1439,24 @@ function showScreen(name) {
   if (name === 'home') refreshHome();
   try { window.scrollTo(0, 0); } catch (e) {}
 }
+function refreshAudioUi() {
+  const musicOn = !S.profile || S.profile.music !== false;
+  Array.prototype.forEach.call(document.querySelectorAll('.music-toggle'), function (b) {
+    b.classList.toggle('off', !musicOn);
+    b.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+    b.setAttribute('aria-label', musicOn ? 'Выключить музыку' : 'Включить музыку');
+    b.title = musicOn ? 'Музыка: вкл' : 'Музыка: выкл';
+  });
+  if (el.sndOn) el.sndOn.classList.toggle('hidden', !S.profile.sound);
+  if (el.sndOff) el.sndOff.classList.toggle('hidden', !!S.profile.sound);
+}
 function refreshHome() {
   if (!el.statGames) return;
   const st = S.profile.stats;
   el.statGames.textContent = String(st.games || 0);
   el.statBest.textContent = String(S.profile.bestScore || 0);
   el.statAcc.textContent = st.answered > 0 ? Math.round(st.correct / st.answered * 100) + '%' : '—';
-  el.sndOn.classList.toggle('hidden', !S.profile.sound);
-  el.sndOff.classList.toggle('hidden', !!S.profile.sound);
+  refreshAudioUi();
 }
 function renderCategoryGrid() {
   el.catGrid.innerHTML = '';
@@ -1582,6 +1640,320 @@ function updateGameScore(n) {
   el.gameScore.classList.add('bump');
   setTimeout(function () { el.gameScore.classList.remove('bump'); }, 180);
 }
+
+/* ==================== фоновая музыка: оригинальный синтез на Web Audio ==================== */
+const MUSIC_CHORDS = [
+  { bass: 36, notes: [60, 64, 67, 72] },
+  { bass: 43, notes: [59, 62, 67, 71] },
+  { bass: 45, notes: [60, 64, 69, 72] },
+  { bass: 41, notes: [60, 65, 69, 72] },
+  { bass: 36, notes: [60, 64, 67, 72] },
+  { bass: 43, notes: [59, 62, 67, 71] },
+  { bass: 41, notes: [60, 65, 69, 72] },
+  { bass: 43, notes: [59, 62, 67, 71] }
+];
+const MUSIC_MELODY = [
+  [[0, 76], [2, 79], [4, 84], [8, 83], [10, 79], [12, 76], [14, 79]],
+  [[0, 74], [2, 79], [4, 83], [8, 81], [10, 79], [12, 74], [14, 76]],
+  [[0, 72], [2, 76], [4, 81], [8, 79], [10, 76], [12, 72], [14, 74]],
+  [[0, 77], [2, 81], [4, 84], [8, 81], [10, 79], [12, 77], [14, 76]],
+  [[0, 84], [2, 79], [4, 76], [8, 79], [10, 84], [12, 86], [14, 84]],
+  [[0, 83], [2, 79], [4, 86], [8, 83], [10, 79], [12, 81], [14, 83]],
+  [[0, 84], [2, 81], [4, 77], [8, 81], [10, 84], [12, 81], [14, 79]],
+  [[0, 83], [2, 86], [4, 83], [8, 79], [10, 74], [12, 79], [14, 83]]
+];
+
+const Music = {
+  BPM: 112,
+  LEVEL: 0.65,
+  playing: false,
+  timer: 0,
+  step: 0,
+  nextTime: 0,
+  noiseBuf: null,
+  session: null,
+  enabled: function () { return !S.profile || S.profile.music !== false; },
+  mtof: function (m) { return 440 * Math.pow(2, (m - 69) / 12); },
+  sync: function () {
+    const want = this.enabled() && !document.hidden;
+    if (want) this.start();
+    else this.stop();
+  },
+  getNoise: function (ctx) {
+    if (!this.noiseBuf) {
+      const len = Math.floor(ctx.sampleRate * 1.0);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let seed = 0x2f6e2b1;
+      for (let i = 0; i < len; i++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        data[i] = seed / 2147483648 - 1;
+      }
+      this.noiseBuf = buf;
+    }
+    return this.noiseBuf;
+  },
+  start: function () {
+    if (this.playing) return;
+    const ctx = Sound.ensure();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      try {
+        const p = ctx.resume();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+    const now = ctx.currentTime;
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, now);
+    if (ctx.createDynamicsCompressor) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -13;
+      comp.knee.value = 16;
+      comp.ratio.value = 3;
+      comp.attack.value = 0.008;
+      comp.release.value = 0.22;
+      out.connect(comp);
+      comp.connect(ctx.destination);
+    } else {
+      out.connect(ctx.destination);
+    }
+    const dry = ctx.createGain();
+    dry.gain.value = 1;
+    dry.connect(out);
+    const delay = ctx.createDelay(1);
+    delay.delayTime.value = (60 / this.BPM) * 0.75;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.26;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.2;
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(wet);
+    wet.connect(out);
+    this.session = { out: out, dry: dry, delay: delay };
+    out.gain.exponentialRampToValueAtTime(this.LEVEL, now + 0.6);
+    this.step = 0;
+    this.nextTime = now + 0.1;
+    this.playing = true;
+    const self = this;
+    this.tick();
+    this.timer = setInterval(function () { self.tick(); }, 35);
+  },
+  stop: function () {
+    if (!this.playing && !this.timer) return;
+    this.playing = false;
+    clearInterval(this.timer);
+    this.timer = 0;
+    const ctx = Sound.ctx;
+    const s = this.session;
+    this.session = null;
+    if (ctx && s) {
+      const now = ctx.currentTime;
+      const g = s.out.gain;
+      try {
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(Math.max(0.0001, g.value), now);
+        g.exponentialRampToValueAtTime(0.0001, now + 0.25);
+      } catch (e) {}
+      setTimeout(function () {
+        try { s.out.disconnect(); } catch (e) {}
+        try { s.dry.disconnect(); } catch (e) {}
+        try { s.delay.disconnect(); } catch (e) {}
+      }, 400);
+    }
+  },
+  tick: function () {
+    if (!this.playing || !this.session) return;
+    const ctx = Sound.ctx;
+    if (!ctx) return;
+    if (this.nextTime < ctx.currentTime - 0.05) this.nextTime = ctx.currentTime + 0.05;
+    const horizon = ctx.currentTime + 0.18;
+    let guard = 0;
+    while (this.nextTime < horizon && guard < 12) {
+      this.scheduleStep(this.step, this.nextTime);
+      this.step = (this.step + 1) % 128;
+      this.nextTime += 60 / this.BPM / 4;
+      guard += 1;
+    }
+  },
+  scheduleStep: function (step, t) {
+    const ctx = Sound.ctx;
+    if (!ctx || !this.session) return;
+    const bar = Math.floor(step / 16);
+    const pos = step % 16;
+    const chord = MUSIC_CHORDS[bar];
+    const stepDur = 60 / this.BPM / 4;
+    if (pos === 0) this.pad(ctx, t, chord.notes, stepDur * 16 - 0.06, 0.16);
+    if (pos % 2 === 0) {
+      const offs = [0, 0, 12, 0, 0, 0, 12, 0];
+      this.bass(ctx, t, chord.bass + offs[pos / 2], stepDur * 1.6, 0.13);
+    }
+    const fillBar = bar === 3 || bar === 7;
+    if (pos === 0 || pos === 4 || pos === 8 || pos === 12 || (fillBar && pos === 14)) {
+      this.kick(ctx, t, 0.42);
+    }
+    if (pos === 4 || pos === 12) this.snare(ctx, t, 0.16);
+    if (bar === 3 && pos === 15) this.snare(ctx, t, 0.08);
+    if (bar === 7 && (pos === 13 || pos === 14 || pos === 15)) {
+      this.snare(ctx, t, pos === 15 ? 0.13 : 0.09);
+    }
+    if (pos % 2 === 0) {
+      if (pos === 14) this.hat(ctx, t, 0.06, true);
+      else this.hat(ctx, t, pos === 2 || pos === 6 || pos === 10 ? 0.055 : 0.038, false);
+    }
+    const mel = MUSIC_MELODY[bar];
+    for (let i = 0; i < mel.length; i++) {
+      if (mel[i][0] === pos) {
+        this.pluck(ctx, t, mel[i][1], 0.26, 0.105, 0.35);
+        break;
+      }
+    }
+  },
+  kick: function (ctx, t, vol) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    o.connect(g);
+    g.connect(this.session.dry);
+    o.start(t);
+    o.stop(t + 0.26);
+  },
+  noise: function (ctx, t, dur, vol, type, freq, q) {
+    const s = ctx.createBufferSource();
+    s.buffer = this.getNoise(ctx);
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q || 0.7;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f);
+    f.connect(g);
+    g.connect(this.session.dry);
+    s.start(t);
+    s.stop(t + dur + 0.02);
+  },
+  snare: function (ctx, t, vol) {
+    this.noise(ctx, t, 0.16, vol, 'bandpass', 1900, 0.8);
+    this.noise(ctx, t, 0.05, vol * 0.5, 'highpass', 5200, 0.7);
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(190, t);
+    o.frequency.exponentialRampToValueAtTime(120, t + 0.08);
+    g.gain.setValueAtTime(vol * 0.7, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g);
+    g.connect(this.session.dry);
+    o.start(t);
+    o.stop(t + 0.11);
+  },
+  hat: function (ctx, t, vol, open) {
+    this.noise(ctx, t, open ? 0.11 : 0.035, vol, 'highpass', 7800, 0.7);
+  },
+  bass: function (ctx, t, midi, dur, vol) {
+    const f = this.mtof(midi);
+    const saw = ctx.createOscillator();
+    saw.type = 'sawtooth';
+    saw.frequency.value = f;
+    const tri = ctx.createOscillator();
+    tri.type = 'triangle';
+    tri.frequency.value = f;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.Q.value = 0.7;
+    lp.frequency.setValueAtTime(520, t);
+    lp.frequency.exponentialRampToValueAtTime(170, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    saw.connect(lp);
+    tri.connect(lp);
+    lp.connect(g);
+    g.connect(this.session.dry);
+    saw.start(t);
+    tri.start(t);
+    saw.stop(t + dur + 0.02);
+    tri.stop(t + dur + 0.02);
+  },
+  pad: function (ctx, t, notes, dur, vol) {
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1050;
+    lp.Q.value = 0.5;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.09);
+    g.gain.setValueAtTime(vol, t + Math.max(0.12, dur - 0.12));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    lp.connect(g);
+    g.connect(this.session.dry);
+    for (let i = 0; i < notes.length; i++) {
+      const f = this.mtof(notes[i]);
+      const tri = ctx.createOscillator();
+      tri.type = 'triangle';
+      tri.frequency.value = f;
+      const tg = ctx.createGain();
+      tg.gain.value = 0.25;
+      tri.connect(tg);
+      tg.connect(lp);
+      const saw = ctx.createOscillator();
+      saw.type = 'sawtooth';
+      saw.frequency.value = f;
+      saw.detune.value = 5;
+      const sg = ctx.createGain();
+      sg.gain.value = 0.09;
+      saw.connect(sg);
+      sg.connect(lp);
+      tri.start(t);
+      saw.start(t);
+      tri.stop(t + dur + 0.03);
+      saw.stop(t + dur + 0.03);
+    }
+  },
+  pluck: function (ctx, t, midi, dur, vol, send) {
+    const f = this.mtof(midi);
+    const tri = ctx.createOscillator();
+    tri.type = 'triangle';
+    tri.frequency.value = f;
+    const sine = ctx.createOscillator();
+    sine.type = 'sine';
+    sine.frequency.value = f * 2;
+    const sg = ctx.createGain();
+    sg.gain.value = 0.2;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 4300;
+    lp.Q.value = 0.5;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.007);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    tri.connect(lp);
+    sine.connect(sg);
+    sg.connect(lp);
+    lp.connect(g);
+    g.connect(this.session.dry);
+    if (send && this.session.delay) {
+      const snd = ctx.createGain();
+      snd.gain.value = send;
+      g.connect(snd);
+      snd.connect(this.session.delay);
+    }
+    tri.start(t);
+    sine.start(t);
+    tri.stop(t + dur + 0.02);
+    sine.stop(t + dur + 0.02);
+  }
+};
 
 
 /* ==================== соло-игра ==================== */
@@ -2978,6 +3350,21 @@ function bindEvents() {
     Sound.init();
     if (S.profile.sound) Sound.click();
   });
+  Array.prototype.forEach.call(document.querySelectorAll('.music-toggle'), function (btn) {
+    btn.addEventListener('click', function () {
+      S.profile.music = !(S.profile.music !== false);
+      saveProfile();
+      refreshAudioUi();
+      if (S.profile.music) {
+        Sound.ensure();
+        Music.sync();
+        Sound.click();
+      } else {
+        Music.sync();
+      }
+    });
+  });
+  document.addEventListener('visibilitychange', function () { Music.sync(); });
   el.btnSolo.addEventListener('click', function () { Sound.init(); Sound.click(); showScreen('cats'); });
   el.btnMp.addEventListener('click', function () {
     Sound.click();
@@ -3076,9 +3463,9 @@ function bindEvents() {
     }
   });
   document.addEventListener('keydown', onKeydown);
-  document.addEventListener('pointerdown', function once() {
+  document.addEventListener('pointerdown', function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('.music-toggle')) return;
     Sound.init();
-    document.removeEventListener('pointerdown', once);
   });
   window.addEventListener('beforeunload', onUnload);
   window.addEventListener('pagehide', onUnload);

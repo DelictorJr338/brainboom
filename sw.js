@@ -1,4 +1,4 @@
-const CACHE = 'brainboom-v1';
+const CACHE = 'brainboom-v2';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (ev) => {
