@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>БрейнБум — онлайн-квиз для друзей и соло</title>
+<meta name="description" content="БрейнБум — яркая викторина: играй один или создай комнату и позови друзей с любых устройств.">
+<meta name="theme-color" content="#0b0a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Arial,Helvetica,sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3E%3F%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --text:#f5f3ff;
+  --muted:#a8a3c4;
+  --card:rgba(255,255,255,.055);
+  --card-strong:rgba(255,255,255,.095);
+  --stroke:rgba(255,255,255,.12);
+  --primary:#8b5cf6;
+  --pink:#ec4899;
+  --cyan:#22d3ee;
+  --good:#22c55e;
+  --bad:#ef4444;
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:#08071a;
+  color:var(--text);
+  font-family:var(--font);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -10%,rgba(124,58,237,.42),transparent 62%),
+    radial-gradient(820px 600px at 108% 12%,rgba(236,72,153,.28),transparent 62%),
+    radial-gradient(760px 520px at 50% 112%,rgba(34,211,238,.18),transparent 62%),
+    linear-gradient(180deg,#0c0a22 0%,#08071a 60%,#070617 100%);
+}
+.bg-orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg-orbs span{position:absolute;border-radius:50%;filter:blur(80px);opacity:.45;animation:floatOrb 16s ease-in-out infinite alternate}
+.bg-orbs span:nth-child(1){width:320px;height:320px;left:-80px;top:12%;background:#7c3aed}
+.bg-orbs span:nth-child(2){width:280px;height:280px;right:-60px;top:42%;background:#ec4899;animation-delay:-5s}
+.bg-orbs span:nth-child(3){width:260px;height:260px;left:32%;bottom:-120px;background:#0ea5e9;animation-delay:-9s}
+@keyframes floatOrb{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(30px,-34px,0) scale(1.12)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:none}
+.app{position:relative;z-index:1;width:100%;max-width:980px;margin:0 auto;padding:clamp(14px,3vw,26px) clamp(14px,3vw,24px) 48px;min-height:100vh;display:flex;flex-direction:column}
+.hidden{display:none!important}
+button{font-family:inherit}
+input,select{font-family:inherit}
+::selection{background:rgba(168,85,247,.5)}
+
+.screen{display:none;flex-direction:column;flex:1;min-height:0}
+.screen.active{display:flex;animation:screenIn .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- buttons & chips ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  border:0;cursor:pointer;font-weight:700;font-size:16px;line-height:1.2;
+  border-radius:16px;padding:14px 22px;color:#fff;
+  background:rgba(255,255,255,.08);
+  transition:transform .15s ease,box-shadow .2s ease,background .2s ease,opacity .2s ease;
+  user-select:none;text-decoration:none;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.icon-btn:focus-visible,.option:focus-visible,.cat-card:focus-visible,.pill:focus-visible,.hint-btn:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
+.btn-primary{
+  background:linear-gradient(135deg,#7c3aed,#a855f7 45%,#ec4899);
+  box-shadow:0 12px 32px -10px rgba(168,85,247,.75),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.btn-primary:hover{box-shadow:0 16px 38px -10px rgba(236,72,153,.8),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn-secondary{
+  color:#052029;
+  background:linear-gradient(135deg,#38bdf8,#22d3ee 55%,#34d399);
+  box-shadow:0 12px 32px -10px rgba(34,211,238,.6),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--stroke)}
+.btn-ghost:hover{background:rgba(255,255,255,.11)}
+.btn-sm{padding:9px 14px;font-size:14px;border-radius:12px}
+.btn-lg{padding:16px 26px;font-size:18px;border-radius:18px}
+.btn-xl{padding:18px 32px;font-size:19px;border-radius:20px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.icon-btn{
+  width:44px;height:44px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.07);border:1px solid var(--stroke);color:var(--text);cursor:pointer;
+  transition:background .2s ease;flex:0 0 auto;
+}
+.icon-btn:hover{background:rgba(255,255,255,.13)}
+.icon-btn svg{width:22px;height:22px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.08);border:1px solid var(--stroke);
+  font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;
+}
+
+/* ---------- home ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.brand-mark{
+  width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);
+  font-weight:900;font-size:22px;line-height:1;
+  box-shadow:0 8px 22px -8px rgba(236,72,153,.7),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.hero{text-align:center;padding:clamp(26px,6vh,60px) 0 8px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.hero-badge{
+  font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d8b4fe;
+  padding:8px 16px;border-radius:999px;background:rgba(139,92,246,.14);border:1px solid rgba(167,139,250,.35);
+}
+.hero-title{
+  margin:0;font-weight:900;letter-spacing:-.045em;line-height:.95;
+  font-size:clamp(56px,13vw,108px);
+  background:linear-gradient(120deg,#ffffff 8%,#c4b5fd 46%,#f9a8d4 82%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 14px 44px rgba(139,92,246,.38));
+  padding-bottom:.06em;
+}
+.hero-title span{
+  background:linear-gradient(120deg,#22d3ee,#a78bfa 50%,#f472b6);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{margin:0;max-width:580px;color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.55}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:540px;margin-top:14px}
+.home-stat{
+  background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:12px 10px;
+  display:flex;flex-direction:column;gap:2px;backdrop-filter:blur(10px);
+}
+.home-stat b{font-size:clamp(18px,3vw,24px);font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.home-stat span{font-size:12px;color:var(--muted);font-weight:600}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:auto;padding-top:38px}
+.feature{
+  display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.04);
+  border:1px solid var(--stroke);border-radius:18px;padding:16px;
+}
+.feature-ico{
+  width:38px;height:38px;border-radius:12px;background:rgba(139,92,246,.2);color:#c4b5fd;
+  display:grid;place-items:center;flex:0 0 auto;
+}
+.feature-ico svg{width:20px;height:20px}
+.feature b{display:block;font-size:14px;margin-bottom:3px}
+.feature span{font-size:13px;color:var(--muted);line-height:1.4;display:block}
+
+/* ---------- shared screen head ---------- */
+.screen-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}
+.screen-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.head-spacer{width:44px;flex:0 0 auto}
+.screen-lead{color:var(--muted);margin:10px 0 18px;font-size:15px;line-height:1.5}
+
+/* ---------- category select ---------- */
+.setup-panel{
+  display:flex;flex-wrap:wrap;gap:14px 24px;margin-bottom:16px;
+  background:var(--card);border:1px solid var(--stroke);border-radius:18px;padding:14px 16px;
+  backdrop-filter:blur(10px);
+}
+.setup-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.setup-label{font-size:13px;color:var(--muted);font-weight:600}
+.pills{display:inline-flex;background:rgba(255,255,255,.05);border-radius:12px;padding:3px;gap:2px;border:1px solid var(--stroke)}
+.pill{
+  border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px;
+  padding:7px 13px;border-radius:9px;cursor:pointer;transition:background .2s,color .2s;
+}
+.pill:hover{color:#fff}
+.pill.active{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;box-shadow:0 4px 14px -4px rgba(236,72,153,.65)}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cat-card{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;text-align:left;
+  padding:16px;border-radius:20px;border:1px solid var(--stroke);background:var(--card);color:var(--text);
+  cursor:pointer;transition:transform .18s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+  overflow:hidden;backdrop-filter:blur(10px);
+}
+.cat-card::after{
+  content:'';position:absolute;right:-46px;bottom:-64px;width:150px;height:150px;border-radius:50%;
+  background:var(--g1);opacity:.2;filter:blur(34px);pointer-events:none;
+}
+.cat-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.085);box-shadow:0 18px 40px -24px rgba(0,0,0,.7)}
+.cat-card:active{transform:scale(.985)}
+.cat-icon{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;
+  box-shadow:0 10px 24px -10px var(--g1);
+}
+.cat-icon svg{width:25px;height:25px}
+.cat-text{display:flex;flex-direction:column;gap:4px;flex:1;width:100%}
+.cat-name{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.cat-desc{font-size:13px;color:var(--muted);line-height:1.4}
+.cat-count{
+  align-self:flex-start;margin-top:4px;font-size:12px;color:var(--muted);font-weight:700;
+  background:rgba(255,255,255,.06);padding:4px 10px;border-radius:999px;
+}
+.cat-card.mix{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;padding:18px 20px}
+.cat-card.mix .cat-text{width:auto}
+.cat-card.mix .cat-count{align-self:center;margin-top:0;margin-left:auto;flex:0 0 auto}
+
+/* ---------- game ---------- */
+.game-screen{gap:14px}
+.game-top{display:flex;align-items:center;gap:10px;padding-top:4px}
+.game-meta{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+.room-chip{color:#fbcfe8;border-color:rgba(244,114,182,.35);background:rgba(236,72,153,.16)}
+.room-chip.warn{color:#fde68a;border-color:rgba(251,191,36,.4);background:rgba(245,158,11,.16)}
+.game-score{
+  margin-left:auto;font-weight:800;font-size:19px;padding:8px 16px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(124,58,237,.4),rgba(236,72,153,.32));
+  border:1px solid rgba(255,255,255,.16);min-width:70px;text-align:center;font-variant-numeric:tabular-nums;
+  transition:transform .15s ease;
+}
+.game-score.bump{transform:scale(1.12)}
+.progress-track{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px}
+.q-counter{font-size:14px;color:var(--muted);font-weight:600}
+.streak{color:#fcd34d;background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.42)}
+.q-card{
+  display:flex;align-items:flex-start;gap:18px;background:var(--card);border:1px solid var(--stroke);
+  border-radius:24px;padding:clamp(18px,3vw,26px);backdrop-filter:blur(14px);
+  box-shadow:0 24px 60px -36px rgba(0,0,0,.75);
+}
+.q-text{margin:0;font-size:clamp(19px,3vw,26px);line-height:1.32;font-weight:800;letter-spacing:-.01em;flex:1;min-width:0;overflow-wrap:anywhere}
+.timer-wrap{position:relative;width:72px;height:72px;flex:0 0 auto;display:grid;place-items:center}
+.timer-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.timer-track{fill:none;stroke:rgba(255,255,255,.1);stroke-width:6}
+.timer-ring{fill:none;stroke:#22d3ee;stroke-width:6;stroke-linecap:round;transition:stroke .3s ease}
+.timer-num{font-weight:800;font-size:21px;font-variant-numeric:tabular-nums}
+.timer-wrap.low .timer-ring{stroke:#f87171}
+.timer-wrap.low .timer-num{color:#fca5a5}
+.timer-wrap.low{animation:timerPulse .9s ease-in-out infinite}
+@keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.timer-wrap.off .timer-ring{stroke:rgba(255,255,255,.16)}
+.timer-wrap.off .timer-num{display:none}
+
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option{
+  display:flex;align-items:center;gap:12px;text-align:left;padding:15px 17px;border-radius:18px;
+  background:var(--card);border:1px solid var(--stroke);color:var(--text);
+  font-size:17px;font-weight:600;line-height:1.3;cursor:pointer;min-height:64px;
+  transition:transform .15s ease,border-color .2s ease,background .2s ease,opacity .25s ease,box-shadow .2s ease;
+  backdrop-filter:blur(10px);
+}
+.option:hover:not(:disabled){border-color:rgba(196,181,253,.6);background:rgba(255,255,255,.1);transform:translateY(-2px);box-shadow:0 14px 30px -20px rgba(139,92,246,.8)}
+.option:active:not(:disabled){transform:scale(.985)}
+.option:disabled{cursor:default}
+.option-key{
+  width:32px;height:32px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;
+  background:rgba(255,255,255,.09);font-size:14px;font-weight:800;color:var(--muted);transition:background .2s,color .2s;
+}
+.option-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.option.selected{border-color:#a78bfa;background:rgba(139,92,246,.24);box-shadow:0 0 0 1px rgba(167,139,250,.4)}
+.option.selected .option-key{background:#8b5cf6;color:#fff}
+.option.correct{border-color:#4ade80;background:rgba(34,197,94,.22);box-shadow:0 0 0 1px rgba(74,222,128,.45),0 12px 32px -14px rgba(34,197,94,.55)}
+.option.correct .option-key{background:#22c55e;color:#fff}
+.option.wrong{border-color:#f87171;background:rgba(239,68,68,.2);animation:shake .35s ease}
+.option.wrong .option-key{background:#ef4444;color:#fff}
+.option.dim{opacity:.42}
+.option.gone{opacity:.12;pointer-events:none;text-decoration:line-through}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.hints{display:flex;gap:10px;flex-wrap:wrap}
+.hint-btn{
+  display:inline-flex;align-items:center;gap:8px;border:1px solid var(--stroke);background:rgba(255,255,255,.05);
+  color:var(--text);font-weight:700;font-size:14px;padding:9px 14px;border-radius:12px;cursor:pointer;transition:background .2s,opacity .2s;
+}
+.hint-btn:hover:not(:disabled){background:rgba(255,255,255,.11)}
+.hint-btn:disabled{opacity:.38;cursor:not-allowed}
+.hint-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#ec4899);font-size:12px;font-weight:800;color:#fff}
+.mp-status{font-size:14px;color:var(--muted);font-weight:600;min-height:20px;line-height:1.4}
+
+.feedback{
+  background:var(--card);border:1px solid var(--stroke);border-left:4px solid var(--muted);
+  border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;
+  animation:screenIn .28s ease;backdrop-filter:blur(12px);
+}
+.feedback.ok{border-left-color:#22c55e;background:linear-gradient(135deg,rgba(34,197,94,.14),rgba(255,255,255,.04))}
+.feedback.bad{border-left-color:#ef4444;background:linear-gradient(135deg,rgba(239,68,68,.13),rgba(255,255,255,.04))}
+.feedback-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.feedback-head{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.feedback.ok .feedback-head{color:#86efac}
+.feedback.bad .feedback-head{color:#fca5a5}
+.points-gain{font-size:26px;font-weight:900;background:linear-gradient(135deg,#4ade80,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.points-gain.zero{background:none;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+.feedback-answer{font-size:14px;color:#fecaca;font-weight:600;line-height:1.4}
+.feedback-fact{color:#d7d3ee;font-size:15px;line-height:1.55}
+.feedback-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.wait-host{color:var(--muted);font-size:14px;font-weight:600;margin-right:auto}
+.standings{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.standing-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14px;font-weight:600}
+.standing-row.me{background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.42)}
+.standing-rank{width:22px;color:var(--muted);font-weight:800;text-align:center;flex:0 0 auto}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:0 0 auto;letter-spacing:0}
+.standing-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.standing-delta{font-size:12px;font-weight:800;color:#86efac;white-space:nowrap}
+.standing-delta.zero{color:var(--muted)}
+.standing-score{font-weight:800;font-variant-numeric:tabular-nums;min-width:44px;text-align:right;flex:0 0 auto}
+
+/* ---------- multiplayer entry ---------- */
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.field>span{font-size:13px;font-weight:700;color:var(--muted)}
+.field input,.select{
+  width:100%;background:rgba(255,255,255,.06);border:1px solid var(--stroke);border-radius:14px;
+  color:var(--text);font-size:16px;font-weight:600;padding:14px 16px;outline:none;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.field input::placeholder{color:rgba(168,163,196,.55)}
+.field input:focus,.select:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.select{
+  appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a8a3c4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+}
+.select option{background:#17142e;color:#fff}
+.entry-card{background:var(--card);border:1px solid var(--stroke);border-radius:22px;padding:20px;backdrop-filter:blur(12px)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:18px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--stroke)}
+.join-row{display:flex;gap:10px}
+.code-input{
+  flex:1;min-width:0;text-transform:uppercase;letter-spacing:.32em;font-weight:800!important;font-size:20px!important;
+  text-align:center;background:rgba(255,255,255,.06);border:1px solid var(--stroke);border-radius:14px;
+  color:var(--text);padding:12px 8px;outline:none;transition:border-color .2s ease,box-shadow .2s ease;
+}
+.code-input::placeholder{letter-spacing:.2em;color:rgba(168,163,196,.5)}
+.code-input:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.22)}
+.entry-hint{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#a5f3fc;font-size:14px;line-height:1.45;font-weight:600}
+.entry-error{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(239,68,68,.14);border:1px solid rgba(248,113,113,.35);color:#fecaca;font-size:14px;font-weight:600;line-height:1.45}
+.howto-card{margin-top:18px;background:rgba(255,255,255,.035);border:1px solid var(--stroke);border-radius:18px;padding:16px 18px}
+.howto-card h3{margin:0 0 10px;font-size:15px;font-weight:800}
+.howto-card ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:14px;line-height:1.45}
+.howto-card ol b{color:var(--text)}
+
+/* ---------- lobby ---------- */
+.room-card{
+  background:var(--card);border:1px solid var(--stroke);border-radius:22px;padding:18px;text-align:center;
+  display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:18px;backdrop-filter:blur(12px);
+}
+.room-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.14em}
+.room-code{
+  font-size:clamp(38px,9vw,56px);font-weight:900;letter-spacing:.2em;padding-left:.2em;line-height:1.1;
+  background:linear-gradient(120deg,#a5b4fc,#f0abfc,#67e8f9);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  user-select:all;cursor:text;
+}
+.room-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.lobby-players-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin-bottom:10px}
+.count-badge{background:rgba(255,255,255,.1);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--muted);font-weight:700}
+.lobby-players{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;min-height:46px}
+.lobby-empty{color:var(--muted);font-size:14px;line-height:1.45}
+.player-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;
+  background:rgba(255,255,255,.07);border:1px solid var(--stroke);font-weight:700;font-size:14px;
+  animation:popIn .25s ease;max-width:100%;
+}
+.player-pill .avatar{width:28px;height:28px;font-size:11px}
+.player-pill.offline{opacity:.42}
+.player-pill.me{border-color:rgba(167,139,250,.58);background:rgba(139,92,246,.16)}
+.player-pill .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.player-tag{font-size:11px;font-weight:700;color:#fbcfe8;background:rgba(236,72,153,.2);padding:2px 7px;border-radius:999px;flex:0 0 auto}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.host-panel{background:var(--card);border:1px solid var(--stroke);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(12px)}
+.host-settings{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.field.compact{margin-bottom:0}
+.host-note{font-size:13px;color:var(--muted);margin:0;line-height:1.45}
+.guest-panel{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 10px;color:var(--muted);font-weight:600;text-align:center}
+.guest-panel p{margin:0;font-size:15px;line-height:1.5}
+.loader-dots{display:flex;gap:7px}
+.loader-dots span{width:11px;height:11px;border-radius:50%;background:#a78bfa;animation:dotBounce 1.1s ease-in-out infinite}
+.loader-dots span:nth-child(2){animation-delay:.15s;background:#f0abfc}
+.loader-dots span:nth-child(3){animation-delay:.3s;background:#67e8f9}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-7px);opacity:1}}
+.conn-status{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--muted);font-size:13px;font-weight:600;margin-top:18px;min-height:20px}
+.conn-dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;flex:0 0 auto}
+.conn-dot.online{background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,.8)}
+.conn-dot.offline{background:#ef4444}
+.conn-dot.connecting{background:#f59e0b;animation:blink 1s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ---------- result ---------- */
+.result-body{display:flex;flex-direction:column;gap:14px;padding-top:6px;animation:screenIn .4s cubic-bezier(.2,.8,.2,1)}
+.result-card{
+  background:var(--card);border:1px solid var(--stroke);border-radius:26px;
+  padding:clamp(20px,4vw,34px);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;
+  box-shadow:0 30px 70px -40px rgba(0,0,0,.8);
+}
+.result-eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.result-score{
+  font-size:clamp(52px,12vw,84px);font-weight:900;letter-spacing:-.03em;line-height:1;
+  background:linear-gradient(120deg,#ffffff,#c4b5fd 45%,#f9a8d4 85%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;
+}
+.result-score-label{font-size:14px;color:var(--muted);font-weight:600;margin-top:-8px}
+.result-grade{
+  margin:0;display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;font-weight:800;font-size:17px;
+  background:rgba(139,92,246,.18);border:1px solid rgba(167,139,250,.4);color:#e9d5ff;
+}
+.result-grade.record{background:rgba(245,158,11,.18);border-color:rgba(251,191,36,.5);color:#fde68a}
+.result-sub{margin:0;color:var(--muted);font-size:15px;line-height:1.5;max-width:520px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.stat-box{background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.stat-box b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat-box span{font-size:12px;color:var(--muted);font-weight:600}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.review{width:100%;text-align:left;display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.review h3{margin:0;font-size:16px;font-weight:800}
+.review-item{background:rgba(255,255,255,.04);border:1px solid var(--stroke);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.review-q{font-weight:700;font-size:15px;line-height:1.4}
+.review-ans{font-size:14px;line-height:1.45}
+.review-ans .bad{color:#fca5a5;font-weight:600}
+.review-ans .good{color:#86efac;font-weight:600}
+.review-exp{font-size:13px;color:var(--muted);line-height:1.45}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:100%;margin:6px 0 4px}
+.podium-col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;max-width:150px;min-width:0}
+.podium-col .avatar{width:46px;height:46px;font-size:16px;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
+.podium-name{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium-score{font-size:13px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.podium-bar{
+  width:100%;border-radius:14px 14px 6px 6px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;
+  border:1px solid rgba(255,255,255,.16);
+}
+.podium-col.p1 .podium-bar{height:110px;background:linear-gradient(180deg,rgba(250,204,21,.75),rgba(250,204,21,.22))}
+.podium-col.p2 .podium-bar{height:80px;background:linear-gradient(180deg,rgba(203,213,225,.7),rgba(203,213,225,.2))}
+.podium-col.p3 .podium-bar{height:60px;background:linear-gradient(180deg,rgba(217,119,6,.7),rgba(217,119,6,.2))}
+.finish-table{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
+.finish-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14px;font-weight:600}
+.finish-row.me{background:rgba(139,92,246,.2);border:1px solid rgba(167,139,250,.4)}
+.finish-rank{width:24px;text-align:center;color:var(--muted);font-weight:800;flex:0 0 auto}
+.finish-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finish-correct{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+.finish-score{font-weight:800;font-variant-numeric:tabular-nums;min-width:48px;text-align:right;flex:0 0 auto}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:80;
+  background:#1c1838;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:14px;
+  padding:12px 18px;font-weight:600;font-size:14px;line-height:1.4;text-align:center;max-width:calc(100vw - 32px);
+  box-shadow:0 18px 50px -14px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:720px){
+  .features{grid-template-columns:1fr}
+  .features{padding-top:26px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .host-settings{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .options{grid-template-columns:1fr}
+  .option{min-height:56px;padding:13px 14px;font-size:16px}
+  .q-card{gap:12px;border-radius:20px}
+  .timer-wrap{width:58px;height:58px}
+  .timer-num{font-size:17px}
+  .q-text{font-size:19px}
+  .hero-actions{flex-direction:column;width:100%;max-width:340px}
+  .hero-actions .btn{width:100%}
+  .cat-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .cat-card{padding:13px;gap:9px;border-radius:17px}
+  .cat-icon{width:38px;height:38px;border-radius:11px}
+  .cat-icon svg{width:21px;height:21px}
+  .cat-name{font-size:15px}
+  .cat-desc{font-size:12px}
+  .cat-card.mix{grid-column:1/-1}
+  .cat-card.mix .cat-count{margin-left:0}
+  .cat-card.mix{flex-wrap:wrap}
+  .feedback{padding:15px 16px}
+  .feedback-head{font-size:19px}
+  .points-gain{font-size:22px}
+  .room-code{letter-spacing:.16em;padding-left:.16em}
+  .screen-head h2{font-size:19px}
+  .game-score{font-size:17px;padding:7px 12px;min-width:60px}
+  .lobby-players{gap:6px}
+  .podium{gap:6px}
+}
+@media (max-width:380px){
+  .cat-grid{grid-template-columns:1fr}
+  .cat-card.mix{flex-direction:column;align-items:flex-start}
+  .cat-card.mix .cat-count{margin-left:0}
+  .host-settings{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<main class="app">
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home" class="screen">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">?</span><span>БрейнБум</span></div>
+      <button id="sound-toggle" class="icon-btn" type="button" aria-label="Звук вкл/выкл" title="Звук">
+        <svg class="snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="snd-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+      </button>
+    </header>
+
+    <div class="hero">
+      <div class="hero-badge">Онлайн-квиз для соло и компании</div>
+      <h1 class="hero-title">Брейн<span>Бум</span></h1>
+      <p class="hero-sub">Проверь эрудицию, обгони друзей и узнай что-то новое. 132 вопроса в 11 темах — играй с телефона, ноутбука или планшета.</p>
+      <div class="hero-actions">
+        <button id="btn-solo" class="btn btn-primary btn-xl" type="button">Играть одному</button>
+        <button id="btn-mp" class="btn btn-secondary btn-xl" type="button">Играть с друзьями</button>
+      </div>
+      <div class="home-stats">
+        <div class="home-stat"><b id="stat-games">0</b><span>игр сыграно</span></div>
+        <div class="home-stat"><b id="stat-best">0</b><span>лучший счёт</span></div>
+        <div class="home-stat"><b id="stat-acc">—</b><span>точность</span></div>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <span class="feature-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg></span>
+        <div><b>Таймер и скорость</b><span>Отвечай быстрее — получай больше очков</span></div>
+      </div>
+      <div class="feature">
+        <span class="feature-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m5.6 5.6 2.1 2.1"/><path d="m16.3 16.3 2.1 2.1"/><path d="m5.6 18.4 2.1-2.1"/><path d="m16.3 7.7 2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <div><b>Подсказки и серии</b><span>50:50, дополнительные секунды и бонус за серию</span></div>
+      </div>
+      <div class="feature">
+        <span class="feature-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <div><b>Комнаты до 10 игроков</b><span>Одна ссылка — и друзья играют со своих устройств</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SOLO SETUP ================= -->
+  <section id="screen-cats" class="screen">
+    <header class="screen-head">
+      <button class="icon-btn back-btn" data-back="home" type="button" aria-label="Назад">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <h2>Новая игра</h2>
+      <span class="head-spacer"></span>
+    </header>
+    <p class="screen-lead">Выбери тему, количество вопросов и время на ответ.</p>
+    <div class="setup-panel">
+      <div class="setup-group">
+        <span class="setup-label">Вопросов</span>
+        <div class="pills" id="count-pills"></div>
+      </div>
+      <div class="setup-group">
+        <span class="setup-label">Время на ответ</span>
+        <div class="pills" id="time-pills"></div>
+      </div>
+    </div>
+    <div id="cat-grid" class="cat-grid"></div>
+  </section>
+
+  <!-- ================= GAME (solo + multiplayer) ================= -->
+  <section id="screen-game" class="screen game-screen">
+    <header class="game-top">
+      <button id="game-exit" class="icon-btn" type="button" aria-label="Выйти">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <div class="game-meta">
+        <span id="game-cat" class="chip"></span>
+        <span id="game-room" class="chip room-chip hidden"></span>
+      </div>
+      <div class="game-score" id="game-score">0</div>
+    </header>
+    <div class="progress-track"><div id="game-progress" class="progress-fill"></div></div>
+    <div class="q-head">
+      <span id="game-counter" class="q-counter">Вопрос 1 из 10</span>
+      <span id="game-streak" class="chip streak hidden"></span>
+    </div>
+    <div class="q-card">
+      <h2 id="game-question" class="q-text"></h2>
+      <div class="timer-wrap" id="timer-wrap">
+        <svg viewBox="0 0 76 76" class="timer-svg" aria-hidden="true">
+          <circle class="timer-track" cx="38" cy="38" r="32"></circle>
+          <circle class="timer-ring" id="timer-ring" cx="38" cy="38" r="32"></circle>
+        </svg>
+        <span id="timer-num" class="timer-num">20</span>
+      </div>
+    </div>
+    <div id="game-options" class="options"></div>
+    <div id="game-hints" class="hints">
+      <button id="hint-fifty" class="hint-btn" type="button">50:50 <span id="hint-fifty-count" class="hint-count">1</span></button>
+      <button id="hint-time" class="hint-btn" type="button">+10 секунд <span id="hint-time-count" class="hint-count">1</span></button>
+    </div>
+    <div id="game-mpstatus" class="mp-status hidden"></div>
+    <div id="game-feedback" class="feedback hidden">
+      <div class="feedback-top">
+        <div id="feedback-head" class="feedback-head">Верно!</div>
+        <div id="feedback-points" class="points-gain"></div>
+      </div>
+      <div id="feedback-answer" class="feedback-answer hidden"></div>
+      <div id="feedback-fact" class="feedback-fact"></div>
+      <div id="game-standings" class="standings hidden"></div>
+      <div class="feedback-actions">
+        <span id="wait-host" class="wait-host hidden">Ждём, пока ведущий продолжит…</span>
+        <button id="game-next" class="btn btn-primary" type="button">Далее</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT (solo + multiplayer) ================= -->
+  <section id="screen-result" class="screen">
+    <div id="result-body" class="result-body"></div>
+  </section>
+
+  <!-- ================= MULTIPLAYER ENTRY ================= -->
+  <section id="screen-mp-entry" class="screen">
+    <header class="screen-head">
+      <button class="icon-btn back-btn" data-back="home" type="button" aria-label="Назад">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <h2>Игра с друзьями</h2>
+      <span class="head-spacer"></span>
+    </header>
+    <p class="screen-lead">Создай комнату и отправь друзьям код или ссылку — они смогут зайти с любого устройства.</p>
+    <label class="field">
+      <span>Твоё имя</span>
+      <input id="mp-name" type="text" maxlength="18" placeholder="Например, Саша" autocomplete="nickname">
+    </label>
+    <div class="entry-card">
+      <button id="btn-create" class="btn btn-primary btn-lg btn-block" type="button">Создать комнату</button>
+      <div class="divider"><span>или войти по коду</span></div>
+      <div class="join-row">
+        <input id="mp-code-input" class="code-input" type="text" maxlength="5" placeholder="КОД" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <button id="btn-join" class="btn btn-secondary" type="button">Войти</button>
+      </div>
+      <div id="entry-hint" class="entry-hint hidden"></div>
+      <div id="entry-error" class="entry-error hidden"></div>
+    </div>
+    <div class="howto-card">
+      <h3>Как это работает</h3>
+      <ol>
+        <li><b>Создай комнату</b> — появится код из 5 символов и ссылка-приглашение.</li>
+        <li><b>Отправь код или ссылку друзьям</b> — они откроют сайт на своих телефонах и компьютерах.</li>
+        <li><b>Нажми «Начать игру»</b> — вопросы и таймер появятся у всех одновременно, а очки посчитаются автоматически.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= MULTIPLAYER LOBBY ================= -->
+  <section id="screen-mp-lobby" class="screen">
+    <header class="screen-head">
+      <button id="lobby-back" class="icon-btn" type="button" aria-label="Выйти из комнаты">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <h2>Лобби</h2>
+      <span id="lobby-role" class="chip">Ведущий</span>
+    </header>
+
+    <div class="room-card">
+      <div class="room-label">Код комнаты</div>
+      <div id="lobby-code" class="room-code">ABCDE</div>
+      <div class="room-actions">
+        <button id="copy-code" class="btn btn-ghost btn-sm" type="button">Копировать код</button>
+        <button id="copy-link" class="btn btn-ghost btn-sm" type="button">Копировать ссылку</button>
+      </div>
+    </div>
+
+    <div class="lobby-players-head"><span>Игроки</span><span id="lobby-count" class="count-badge">1</span></div>
+    <div id="lobby-players" class="lobby-players"></div>
+
+    <div id="lobby-host-panel" class="host-panel">
+      <div class="host-settings">
+        <label class="field compact"><span>Тема</span><select id="host-cat" class="select"></select></label>
+        <label class="field compact"><span>Вопросов</span><select id="host-count" class="select"></select></label>
+      </div>
+      <button id="start-mp" class="btn btn-primary btn-lg btn-block" type="button" disabled>Начать игру</button>
+      <p class="host-note">Не закрывай эту вкладку — пока она открыта, комната работает и друзья могут отвечать со своих устройств.</p>
+    </div>
+
+    <div id="lobby-guest-panel" class="guest-panel hidden">
+      <div class="loader-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p>Ждём, пока ведущий начнёт игру…</p>
+    </div>
+
+    <div id="lobby-status" class="conn-status"><span id="lobby-dot" class="conn-dot connecting"></span><span id="lobby-status-text">Подключение…</span></div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.BB_CATS = [
+  { id: 'mix', name: 'Микс', icon: 'mix', grad: ['#8b5cf6', '#ec4899'], desc: 'Вопросы из всех тем вперемешку' },
+  { id: 'science', name: 'Наука и природа', icon: 'flask', grad: ['#10b981', '#0ea5e9'], desc: 'Живая планета и законы природы' },
+  { id: 'history', name: 'История', icon: 'clock', grad: ['#f59e0b', '#ef4444'], desc: 'Даты, события, великие люди' },
+  { id: 'geo', name: 'География', icon: 'globe', grad: ['#06b6d4', '#3b82f6'], desc: 'Страны, реки, горы и океаны' },
+  { id: 'space', name: 'Космос', icon: 'planet', grad: ['#6366f1', '#a855f7'], desc: 'Планеты, звёзды и полёты' },
+  { id: 'lit', name: 'Литература', icon: 'book', grad: ['#ec4899', '#be123c'], desc: 'Книги и их герои' },
+  { id: 'cinema', name: 'Кино', icon: 'film', grad: ['#f43f5e', '#f97316'], desc: 'Фильмы и мультфильмы' },
+  { id: 'music', name: 'Музыка', icon: 'note', grad: ['#d946ef', '#7c3aed'], desc: 'Инструменты, жанры, хиты' },
+  { id: 'sport', name: 'Спорт', icon: 'trophy', grad: ['#f97316', '#eab308'], desc: 'Игры, рекорды, олимпиады' },
+  { id: 'tech', name: 'Технологии', icon: 'cpu', grad: ['#0ea5e9', '#6366f1'], desc: 'Компьютеры и интернет' },
+  { id: 'art', name: 'Искусство', icon: 'palette', grad: ['#eab308', '#ec4899'], desc: 'Картины, музеи, художники' },
+  { id: 'logic', name: 'Логика', icon: 'bulb', grad: ['#22c55e', '#14b8a6'], desc: 'Загадки и хитрые задачи' }
+];
+
+window.BB_QUESTIONS = [
+  /* ===== НАУКА И ПРИРОДА ===== */
+  { id: 'sci-1', cat: 'science', q: 'Какой газ преобладает в атмосфере Земли?', o: ['Кислород', 'Азот', 'Углекислый газ', 'Аргон'], c: 1, e: 'Азот занимает около 78% воздуха, а кислорода в атмосфере примерно 21%.' },
+  { id: 'sci-2', cat: 'science', q: 'Какое животное самое быстрое на суше?', o: ['Гепард', 'Лев', 'Антилопа гну', 'Страус'], c: 0, e: 'Гепард разгоняется почти до 110 км/ч, но может бежать так лишь несколько сотен метров.' },
+  { id: 'sci-3', cat: 'science', q: 'Сколько ног у паука?', o: ['6', '8', '10', '12'], c: 1, e: 'У пауков восемь ног, а у насекомых — шесть.' },
+  { id: 'sci-4', cat: 'science', q: 'Какой орган человека перекачивает кровь?', o: ['Печень', 'Лёгкие', 'Сердце', 'Почки'], c: 2, e: 'Сердце взрослого человека делает примерно 100 тысяч сокращений в сутки.' },
+  { id: 'sci-5', cat: 'science', q: 'Что измеряют в градусах Цельсия?', o: ['Температуру', 'Давление', 'Скорость', 'Массу'], c: 0, e: 'Градус Цельсия — единица измерения температуры; 0 °C — точка замерзания воды.' },
+  { id: 'sci-6', cat: 'science', q: 'Какое вещество встречается на Земле сразу в твёрдом, жидком и газообразном состоянии?', o: ['Ртуть', 'Соль', 'Вода', 'Железо'], c: 2, e: 'Вода бывает льдом, жидкостью и паром — это её три агрегатных состояния.' },
+  { id: 'sci-7', cat: 'science', q: 'Как называется процесс, при котором растения на свету производят кислород?', o: ['Дыхание', 'Фотосинтез', 'Испарение', 'Гниение'], c: 1, e: 'На свету растения превращают углекислый газ и воду в глюкозу и выделяют кислород.' },
+  { id: 'sci-8', cat: 'science', q: 'Самое большое животное на планете?', o: ['Африканский слон', 'Синий кит', 'Китовая акула', 'Жираф'], c: 1, e: 'Синий кит — самое большое животное в истории Земли: его длина достигает 33 метров.' },
+  { id: 'sci-9', cat: 'science', q: 'Какой химический элемент обозначается символом O?', o: ['Золото', 'Осмий', 'Кислород', 'Олово'], c: 2, e: 'Латинское название кислорода — Oxygenium, отсюда и символ O.' },
+  { id: 'sci-10', cat: 'science', q: 'Сколько костей в теле взрослого человека?', o: ['106', '206', '306', '406'], c: 1, e: 'У новорождённого около 270 костей, но со временем часть из них срастается — остаётся 206.' },
+  { id: 'sci-11', cat: 'science', q: 'Какая планета ближе всего к Солнцу?', o: ['Венера', 'Земля', 'Меркурий', 'Марс'], c: 2, e: 'Меркурий находится на расстоянии около 58 млн км от Солнца.' },
+  { id: 'sci-12', cat: 'science', q: 'Что означает химическая формула H₂O?', o: ['Поваренная соль', 'Вода', 'Перекись водорода', 'Углекислый газ'], c: 1, e: 'H₂O — формула воды: два атома водорода и один атом кислорода.' },
+
+  /* ===== ИСТОРИЯ ===== */
+  { id: 'his-1', cat: 'history', q: 'В каком году Юрий Гагарин совершил первый полёт человека в космос?', o: ['1957', '1961', '1965', '1969'], c: 1, e: 'Полёт длился 108 минут. 12 апреля 1961 года отмечается День космонавтики.' },
+  { id: 'his-2', cat: 'history', q: 'Кто был первым президентом США?', o: ['Авраам Линкольн', 'Джордж Вашингтон', 'Томас Джефферсон', 'Бенджамин Франклин'], c: 1, e: 'Джордж Вашингтон стал первым президентом США в 1789 году.' },
+  { id: 'his-3', cat: 'history', q: 'В каком году началась Великая Отечественная война?', o: ['1939', '1941', '1945', '1914'], c: 1, e: 'Великая Отечественная война началась 22 июня 1941 года и закончилась 9 мая 1945 года.' },
+  { id: 'his-4', cat: 'history', q: 'Какой город был главным центром Древней Руси?', o: ['Москва', 'Киев', 'Новгород', 'Владимир'], c: 1, e: 'В IX–XII веках Киев был столицей Древнерусского государства.' },
+  { id: 'his-5', cat: 'history', q: 'Кто основал Санкт-Петербург?', o: ['Пётр I', 'Екатерина II', 'Иван Грозный', 'Александр I'], c: 0, e: 'Пётр I основал Санкт-Петербург в 1703 году.' },
+  { id: 'his-6', cat: 'history', q: 'Какая знаменитая библиотека древнего мира находилась в Египте?', o: ['Александрийская', 'Вавилонская', 'Римская', 'Афинская'], c: 0, e: 'Александрийская библиотека была одним из крупнейших собраний книг древности.' },
+  { id: 'his-7', cat: 'history', q: 'В каком году закончилась Вторая мировая война?', o: ['1943', '1944', '1945', '1946'], c: 2, e: 'Вторая мировая война завершилась 2 сентября 1945 года капитуляцией Японии.' },
+  { id: 'his-8', cat: 'history', q: 'Какое знаменитое сражение произошло в 1812 году?', o: ['Бородинское', 'Куликовское', 'Полтавское', 'Ледовое побоище'], c: 0, e: 'Бородинское сражение состоялось 7 сентября (26 августа по старому стилю) 1812 года.' },
+  { id: 'his-9', cat: 'history', q: 'Кто создал в Европе печатный станок с наборным шрифтом?', o: ['Иоганн Гутенберг', 'Леонардо да Винчи', 'Галилео Галилей', 'Христофор Колумб'], c: 0, e: 'Гутенберг создал печатный станок около 1440 года.' },
+  { id: 'his-10', cat: 'history', q: 'В каком году произошла Октябрьская революция в России?', o: ['1905', '1914', '1917', '1922'], c: 2, e: 'Октябрьская революция произошла 7 ноября (25 октября по старому стилю) 1917 года.' },
+  { id: 'his-11', cat: 'history', q: 'Какой древний город погиб при извержении вулкана Везувий?', o: ['Помпеи', 'Афины', 'Карфаген', 'Троя'], c: 0, e: 'В 79 году н. э. Помпеи засыпало пеплом — благодаря этому город сохранился до наших дней.' },
+  { id: 'his-12', cat: 'history', q: 'Кто первым достиг Южного полюса?', o: ['Руаль Амундсен', 'Роберт Скотт', 'Эрнест Шеклтон', 'Фритьоф Нансен'], c: 0, e: 'Амундсен достиг Южного полюса 14 декабря 1911 года, опередив экспедицию Роберта Скотта.' },
+
+  /* ===== ГЕОГРАФИЯ ===== */
+  { id: 'geo-1', cat: 'geo', q: 'Самая длинная река России?', o: ['Волга', 'Обь', 'Лена', 'Енисей'], c: 2, e: 'Длина Лены — около 4400 км. Волга — самая длинная река Европы.' },
+  { id: 'geo-2', cat: 'geo', q: 'Самое глубокое озеро мира?', o: ['Байкал', 'Каспийское море', 'Танганьика', 'Виктория'], c: 0, e: 'Байкал — самое глубокое озеро мира: глубина достигает 1642 метров.' },
+  { id: 'geo-3', cat: 'geo', q: 'Столица Австралии?', o: ['Сидней', 'Мельбурн', 'Канберра', 'Брисбен'], c: 2, e: 'Столицей Австралии специально выбрали Канберру — между Сиднеем и Мельбурном.' },
+  { id: 'geo-4', cat: 'geo', q: 'Какой океан самый большой?', o: ['Атлантический', 'Индийский', 'Тихий', 'Северный Ледовитый'], c: 2, e: 'Тихий океан занимает около трети поверхности Земли.' },
+  { id: 'geo-5', cat: 'geo', q: 'На каком материке расположена пустыня Сахара?', o: ['Африка', 'Азия', 'Австралия', 'Южная Америка'], c: 0, e: 'Сахара — крупнейшая жаркая пустыня мира, её площадь около 9 млн км².' },
+  { id: 'geo-6', cat: 'geo', q: 'Самая высокая гора мира?', o: ['Эльбрус', 'Эверест', 'Килиманджаро', 'Монблан'], c: 1, e: 'Высота Эвереста — 8848 метров. Его также называют Джомолунгмой.' },
+  { id: 'geo-7', cat: 'geo', q: 'Сколько материков на Земле?', o: ['5', '6', '7', '8'], c: 1, e: 'Материки: Евразия, Африка, Северная Америка, Южная Америка, Австралия и Антарктида.' },
+  { id: 'geo-8', cat: 'geo', q: 'Какое море самое солёное?', o: ['Чёрное', 'Красное', 'Мёртвое', 'Средиземное'], c: 2, e: 'Вода Мёртвого моря содержит около 30% солей, поэтому в ней почти невозможно утонуть.' },
+  { id: 'geo-9', cat: 'geo', q: 'В какой стране находится статуя Христа-Искупителя?', o: ['Испания', 'Бразилия', 'Португалия', 'Аргентина'], c: 1, e: 'Статуя стоит на горе Корковаду в Рио-де-Жанейро.' },
+  { id: 'geo-10', cat: 'geo', q: 'Какое озеро самое большое в мире?', o: ['Байкал', 'Верхнее', 'Каспийское море', 'Виктория'], c: 2, e: 'Каспийское море — крупнейший замкнутый водоём планеты, по сути это озеро.' },
+  { id: 'geo-11', cat: 'geo', q: 'Какой пролив разделяет Евразию и Северную Америку?', o: ['Берингов', 'Гибралтарский', 'Босфор', 'Ла-Манш'], c: 0, e: 'Берингов пролив соединяет Северный Ледовитый и Тихий океаны.' },
+  { id: 'geo-12', cat: 'geo', q: 'Столица Японии?', o: ['Осака', 'Токио', 'Киото', 'Сеул'], c: 1, e: 'Токио — столица Японии и один из крупнейших городов мира.' },
+
+  /* ===== КОСМОС ===== */
+  { id: 'spa-1', cat: 'space', q: 'Какая планета Солнечной системы самая большая?', o: ['Земля', 'Сатурн', 'Юпитер', 'Нептун'], c: 2, e: 'В Юпитере поместилось бы больше 1300 планет размером с Землю.' },
+  { id: 'spa-2', cat: 'space', q: 'Какая планета известна своими яркими кольцами?', o: ['Марс', 'Юпитер', 'Сатурн', 'Венера'], c: 2, e: 'Кольца Сатурна состоят из миллиардов частиц льда и камня.' },
+  { id: 'spa-3', cat: 'space', q: 'Как называется ближайшая к Земле звезда?', o: ['Полярная', 'Сириус', 'Солнце', 'Альфа Центавра'], c: 2, e: 'Солнце — ближайшая к Земле звезда, расстояние до него около 150 млн км.' },
+  { id: 'spa-4', cat: 'space', q: 'Сколько планет в Солнечной системе?', o: ['7', '8', '9', '10'], c: 1, e: 'С 2006 года планет восемь: Плутон перевели в разряд карликовых.' },
+  { id: 'spa-5', cat: 'space', q: 'Как звали первую собаку, побывавшую на орбите Земли?', o: ['Белка', 'Стрелка', 'Лайка', 'Мухтар'], c: 2, e: 'Лайка совершила полёт на советском спутнике «Спутник-2» в 1957 году.' },
+  { id: 'spa-6', cat: 'space', q: 'Кто первым в мире вышел в открытый космос?', o: ['Юрий Гагарин', 'Алексей Леонов', 'Нил Армстронг', 'Валентина Терешкова'], c: 1, e: 'Алексей Леонов вышел в открытый космос 18 марта 1965 года.' },
+  { id: 'spa-7', cat: 'space', q: 'Как называется галактика, в которой находится Земля?', o: ['Туманность Андромеды', 'Млечный Путь', 'Большое Магелланово Облако', 'Галактика Треугольника'], c: 1, e: 'Млечный Путь — спиральная галактика, в которой около 200–400 млрд звёзд.' },
+  { id: 'spa-8', cat: 'space', q: 'Как зовут первую женщину-космонавта?', o: ['Валентина Терешкова', 'Светлана Савицкая', 'Елена Кондакова', 'Пегги Уитсон'], c: 0, e: 'Валентина Терешкова полетела в космос 16 июня 1963 года.' },
+  { id: 'spa-9', cat: 'space', q: 'Как называется наука о небесных телах?', o: ['Астрология', 'Астрономия', 'Геология', 'Метеорология'], c: 1, e: 'Астрономия изучает звёзды, планеты, галактики и Вселенную целиком.' },
+  { id: 'spa-10', cat: 'space', q: 'Какую планету называют Красной планетой?', o: ['Венера', 'Марс', 'Меркурий', 'Юпитер'], c: 1, e: 'Марс называют Красной планетой из-за оксида железа в его грунте.' },
+  { id: 'spa-11', cat: 'space', q: 'В каком году человек впервые ступил на Луну?', o: ['1961', '1965', '1969', '1972'], c: 2, e: 'Нил Армстронг ступил на Луну 20 июля 1969 года во время миссии «Аполлон-11».' },
+  { id: 'spa-12', cat: 'space', q: 'Что такое комета?', o: ['Небесное тело изо льда и пыли', 'Падающая звезда', 'Спутник планеты', 'Гигантская звезда'], c: 0, e: 'При приближении к Солнцу лёд кометы испаряется и образует светящийся хвост.' },
+
+  /* ===== ЛИТЕРАТУРА ===== */
+  { id: 'lit-1', cat: 'lit', q: 'Кто написал роман «Война и мир»?', o: ['Фёдор Достоевский', 'Лев Толстой', 'Александр Пушкин', 'Иван Тургенев'], c: 1, e: 'Лев Толстой работал над романом «Война и мир» около шести лет.' },
+  { id: 'lit-2', cat: 'lit', q: 'Кто написал «Сказку о рыбаке и рыбке»?', o: ['Александр Пушкин', 'Пётр Ершов', 'Корней Чуковский', 'Алексей Толстой'], c: 0, e: '«Сказку о рыбаке и рыбке» Пушкин написал в 1833 году.' },
+  { id: 'lit-3', cat: 'lit', q: 'Из какого произведения строки «У лукоморья дуб зелёный…»?', o: ['«Руслан и Людмила»', '«Сказка о царе Салтане»', '«Евгений Онегин»', '«Медный всадник»'], c: 0, e: 'Это вступление к поэме Александра Пушкина «Руслан и Людмила».' },
+  { id: 'lit-4', cat: 'lit', q: 'Кто написал трагедию «Гамлет»?', o: ['Уильям Шекспир', 'Иоганн Гёте', 'Жан-Батист Мольер', 'Данте Алигьери'], c: 0, e: 'Уильям Шекспир написал «Гамлета» около 1600 года.' },
+  { id: 'lit-5', cat: 'lit', q: 'Кто автор романа «Преступление и наказание»?', o: ['Лев Толстой', 'Фёдор Достоевский', 'Антон Чехов', 'Николай Гоголь'], c: 1, e: 'Фёдор Достоевский опубликовал роман в 1866 году.' },
+  { id: 'lit-6', cat: 'lit', q: 'Как звали верного друга Робинзона Крузо?', o: ['Пятница', 'Суббота', 'Вторник', 'Четверг'], c: 0, e: 'Робинзон Крузо спас Пятницу и назвал его в честь дня недели.' },
+  { id: 'lit-7', cat: 'lit', q: 'Кто написал басню «Ворона и Лисица»?', o: ['Иван Крылов', 'Александр Пушкин', 'Михаил Лермонтов', 'Николай Некрасов'], c: 0, e: 'Иван Крылов написал более 200 басен, включая «Ворону и Лисицу».' },
+  { id: 'lit-8', cat: 'lit', q: 'Кто написал сказку «Кот в сапогах»?', o: ['Шарль Перро', 'Братья Гримм', 'Ганс Христиан Андерсен', 'Астрид Линдгрен'], c: 0, e: 'Шарль Перро включил «Кота в сапогах» в сборник «Сказки матушки Гусыни».' },
+  { id: 'lit-9', cat: 'lit', q: 'Кто автор романа «Гарри Поттер и философский камень»?', o: ['Джон Толкин', 'Джоан Роулинг', 'Роальд Даль', 'Клайв Льюис'], c: 1, e: 'Первый роман о Гарри Поттере вышел в 1997 году.' },
+  { id: 'lit-10', cat: 'lit', q: 'Как звали глухонемого дворника — главного героя повести Тургенева «Муму»?', o: ['Герасим', 'Гаврила', 'Капитон', 'Степан'], c: 0, e: 'Герасим — глухонемой дворник, главный герой повести Ивана Тургенева «Муму».' },
+  { id: 'lit-11', cat: 'lit', q: 'Кто написал комедию «Ревизор»?', o: ['Николай Гоголь', 'Александр Грибоедов', 'Александр Островский', 'Михаил Салтыков-Щедрин'], c: 0, e: 'Комедию «Ревизор» Николай Гоголь написал в 1835 году.' },
+  { id: 'lit-12', cat: 'lit', q: 'Кто автор «Сказки о потерянном времени»?', o: ['Евгений Шварц', 'Корней Чуковский', 'Самуил Маршак', 'Эдуард Успенский'], c: 0, e: 'Евгений Шварц написал «Сказку о потерянном времени» в 1940 году.' },
+
+  /* ===== КИНО ===== */
+  { id: 'cin-1', cat: 'cinema', q: 'Кто снял фильмы «Титаник» и «Аватар»?', o: ['Кристофер Нолан', 'Джеймс Кэмерон', 'Стивен Спилберг', 'Джордж Лукас'], c: 1, e: '«Титаник» вышел в 1997 году, а «Аватар» — в 2009-м.' },
+  { id: 'cin-2', cat: 'cinema', q: 'Как зовут главного героя фильма «Один дома»?', o: ['Кевин', 'Денис', 'Сэм', 'Макс'], c: 0, e: 'Кевина Маккаллистера сыграл актёр Маколей Калкин.' },
+  { id: 'cin-3', cat: 'cinema', q: 'Какая студия создала мультфильмы «История игрушек» и «В поисках Немо»?', o: ['Pixar', 'DreamWorks', 'Disney', 'Studio Ghibli'], c: 0, e: 'Pixar — студия анимации, созданная при участии Стива Джобса.' },
+  { id: 'cin-4', cat: 'cinema', q: 'В каком мультфильме есть сёстры Эльза и Анна?', o: ['«Холодное сердце»', '«Рапунцель»', '«Моана»', '«Золушка»'], c: 0, e: 'Мультфильм Disney «Холодное сердце» вышел в 2013 году.' },
+  { id: 'cin-5', cat: 'cinema', q: 'Как зовут кота из Простоквашино?', o: ['Матроскин', 'Леопольд', 'Барсик', 'Мурчик'], c: 0, e: 'Кота Матроскина озвучивал актёр Олег Табаков.' },
+  { id: 'cin-6', cat: 'cinema', q: 'Какой актёр сыграл Джека в фильме «Титаник»?', o: ['Брэд Питт', 'Леонардо ДиКаприо', 'Том Круз', 'Джонни Депп'], c: 1, e: 'Леонардо ДиКаприо сыграл Джека Доусона в «Титанике».' },
+  { id: 'cin-7', cat: 'cinema', q: 'Как зовут лучшего друга и напарника Шерлока Холмса?', o: ['Доктор Ватсон', 'Инспектор Лестрейд', 'Профессор Мориарти', 'Майкрофт Холмс'], c: 0, e: 'Доктор Ватсон — рассказчик большинства историй о Шерлоке Холмсе.' },
+  { id: 'cin-8', cat: 'cinema', q: 'Кто из этих героев — капитан из «Пиратов Карибского моря»?', o: ['Джек Воробей', 'Джек Доусон', 'Джек-фонарщик', 'Джек Лондон'], c: 0, e: 'Капитана Джека Воробья сыграл Джонни Депп.' },
+  { id: 'cin-9', cat: 'cinema', q: 'В каком мультфильме живут Симба и его отец Муфаса?', o: ['«Король Лев»', '«Книга джунглей»', '«Зверополис»', '«Мадагаскар»'], c: 0, e: 'Мультфильм Disney «Король Лев» вышел в 1994 году.' },
+  { id: 'cin-10', cat: 'cinema', q: 'У какой героини Disney самые длинные волосы?', o: ['Рапунцель', 'Эльза', 'Ариэль', 'Жасмин'], c: 0, e: 'В сказке братьев Гримм волшебные волосы Рапунцель обладали целительной силой.' },
+  { id: 'cin-11', cat: 'cinema', q: 'Какая награда считается главной в мире кино?', o: ['«Оскар»', '«Золотой глобус»', '«Золотая пальмовая ветвь»', '«Сезар»'], c: 0, e: 'Премию «Оскар» вручает Американская киноакадемия с 1929 года.' },
+  { id: 'cin-12', cat: 'cinema', q: 'Как называются жёлтые помощники Грю из мультфильма «Гадкий Я»?', o: ['Миньоны', 'Фиксики', 'Смешарики', 'Лунтики'], c: 0, e: 'Миньоны впервые появились в мультфильме «Гадкий Я» в 2010 году.' },
+
+  /* ===== МУЗЫКА ===== */
+  { id: 'mus-1', cat: 'music', q: 'Какой музыкальный инструмент имеет 88 клавиш?', o: ['Фортепиано', 'Аккордеон', 'Орган', 'Арфа'], c: 0, e: 'Стандартная клавиатура фортепиано насчитывает 88 клавиш — 52 белые и 36 чёрных.' },
+  { id: 'mus-2', cat: 'music', q: 'Сколько струн у классической гитары?', o: ['4', '5', '6', '7'], c: 2, e: 'Классическая гитара имеет шесть струн, а бас-гитара — обычно четыре.' },
+  { id: 'mus-3', cat: 'music', q: 'Кто написал балет «Лебединое озеро»?', o: ['Пётр Чайковский', 'Сергей Прокофьев', 'Игорь Стравинский', 'Сергей Рахманинов'], c: 0, e: 'Пётр Чайковский написал «Лебединое озеро» в 1876 году.' },
+  { id: 'mus-4', cat: 'music', q: 'Какой музыкальный жанр зародился в США и славится импровизацией?', o: ['Джаз', 'Опера', 'Классика', 'Фолк'], c: 0, e: 'Джаз появился в начале XX века; его главные черты — импровизация и свинг.' },
+  { id: 'mus-5', cat: 'music', q: 'Как называется знак, повышающий ноту на полтона?', o: ['Диез', 'Бемоль', 'Бекар', 'Ключ'], c: 0, e: 'Диез повышает ноту на полтона, бемоль понижает, а бекар отменяет знак.' },
+  { id: 'mus-6', cat: 'music', q: 'Какой инструмент называют «королём инструментов» и у него тысячи труб?', o: ['Орган', 'Флейта', 'Труба', 'Саксофон'], c: 0, e: 'Орган — самый большой клавишный духовой инструмент; у него могут быть тысячи труб.' },
+  { id: 'mus-7', cat: 'music', q: 'Кто написал музыку гимна Российской Федерации?', o: ['Александр Александров', 'Михаил Глинка', 'Сергей Прокофьев', 'Дмитрий Шостакович'], c: 0, e: 'Музыку гимна написал Александр Александров, слова — Сергей Михалков.' },
+  { id: 'mus-8', cat: 'music', q: 'Что означает слово «темп» в музыке?', o: ['Скорость исполнения', 'Громкость', 'Высоту звука', 'Длительность паузы'], c: 0, e: 'Темп обозначают итальянскими словами: allegro — быстро, adagio — медленно.' },
+  { id: 'mus-9', cat: 'music', q: 'Как называется ансамбль из четырёх музыкантов?', o: ['Квартет', 'Трио', 'Квинтет', 'Дуэт'], c: 0, e: 'Квартет — ансамбль из четырёх исполнителей.' },
+  { id: 'mus-10', cat: 'music', q: 'Кого называют «королём поп-музыки»?', o: ['Майкла Джексона', 'Элвиса Пресли', 'Фредди Меркьюри', 'Пола Маккартни'], c: 0, e: 'Майкл Джексон — король поп-музыки; его альбом Thriller — один из самых продаваемых в истории.' },
+  { id: 'mus-11', cat: 'music', q: 'Какой из этих инструментов — духовой?', o: ['Саксофон', 'Скрипка', 'Барабан', 'Гитара'], c: 0, e: 'Саксофон относится к духовым инструментам, хотя сделан из металла.' },
+  { id: 'mus-12', cat: 'music', q: 'Как называется торжественная песня — символ государства?', o: ['Гимн', 'Марш', 'Вальс', 'Ода'], c: 0, e: 'Гимн — один из государственных символов наряду с флагом и гербом.' },
+
+  /* ===== СПОРТ ===== */
+  { id: 'spo-1', cat: 'sport', q: 'Сколько игроков одной команды в футболе на поле?', o: ['9', '10', '11', '12'], c: 2, e: 'В футбольной команде на поле 11 игроков, включая вратаря.' },
+  { id: 'spo-2', cat: 'sport', q: 'Как часто проводятся летние Олимпийские игры?', o: ['Каждый год', 'Раз в 2 года', 'Раз в 4 года', 'Раз в 5 лет'], c: 2, e: 'Летние Олимпийские игры проводятся раз в четыре года.' },
+  { id: 'spo-3', cat: 'sport', q: 'Какая страна считается родиной футбола?', o: ['Англия', 'Бразилия', 'Испания', 'Италия'], c: 0, e: 'Современные правила футбола записали в Англии в 1863 году.' },
+  { id: 'spo-4', cat: 'sport', q: 'Сколько колец на олимпийском флаге?', o: ['4', '5', '6', '7'], c: 1, e: 'Пять переплетённых колец символизируют пять частей света.' },
+  { id: 'spo-5', cat: 'sport', q: 'В каком виде спорта нужны клюшка и шайба?', o: ['Хоккей', 'Футбол', 'Теннис', 'Баскетбол'], c: 0, e: 'Хоккей с шайбой — один из самых популярных зимних видов спорта.' },
+  { id: 'spo-6', cat: 'sport', q: 'Сколько игроков одной команды в баскетболе на площадке?', o: ['4', '5', '6', '7'], c: 1, e: 'В баскетболе на площадке от каждой команды играют пятеро.' },
+  { id: 'spo-7', cat: 'sport', q: 'Какой теннисный турнир проходит на траве и считается старейшим?', o: ['Уимблдон', 'Ролан Гаррос', 'US Open', 'Australian Open'], c: 0, e: 'Уимблдонский турнир впервые прошёл в 1877 году и до сих пор играется на траве.' },
+  { id: 'spo-8', cat: 'sport', q: 'Какова классическая дистанция марафона?', o: ['21 км', '42,195 км', '10 км', '100 км'], c: 1, e: 'Классическая марафонская дистанция — 42 км 195 метров.' },
+  { id: 'spo-9', cat: 'sport', q: 'Кто самый титулованный олимпиец по числу золотых медалей?', o: ['Майкл Фелпс', 'Усэйн Болт', 'Лариса Латынина', 'Карл Льюис'], c: 0, e: 'Американский пловец Майкл Фелпс завоевал 23 золотые олимпийские медали.' },
+  { id: 'spo-10', cat: 'sport', q: 'В какой игре есть фигуры «ферзь» и «конь»?', o: ['Шахматы', 'Шашки', 'Домино', 'Нарды'], c: 0, e: 'В шахматах шесть видов фигур: король, ферзь, ладья, слон, конь и пешка.' },
+  { id: 'spo-11', cat: 'sport', q: 'Какой вид спорта включает упражнения на брусьях и кольцах?', o: ['Спортивная гимнастика', 'Плавание', 'Лёгкая атлетика', 'Дзюдо'], c: 0, e: 'Спортивная гимнастика включает упражнения на брусьях, кольцах, коне и других снарядах.' },
+  { id: 'spo-12', cat: 'sport', q: 'Сколько минут длится футбольный матч без добавленного времени?', o: ['60', '70', '80', '90'], c: 3, e: 'Футбольный матч состоит из двух таймов по 45 минут.' },
+
+  /* ===== ТЕХНОЛОГИИ ===== */
+  { id: 'tec-1', cat: 'tech', q: 'Что означает аббревиатура «ПК»?', o: ['Персональный компьютер', 'Простой калькулятор', 'Портативная камера', 'Программный код'], c: 0, e: 'ПК — сокращение от «персональный компьютер».' },
+  { id: 'tec-2', cat: 'tech', q: 'Какое устройство используют для ввода текста?', o: ['Клавиатура', 'Монитор', 'Принтер', 'Мышь'], c: 0, e: 'Клавиатура — основное устройство для ввода текста.' },
+  { id: 'tec-3', cat: 'tech', q: 'Кто считается основателем компании Microsoft?', o: ['Билл Гейтс', 'Стив Джобс', 'Марк Цукерберг', 'Илон Маск'], c: 0, e: 'Билл Гейтс и Пол Аллен основали Microsoft в 1975 году.' },
+  { id: 'tec-4', cat: 'tech', q: 'Что такое Интернет?', o: ['Глобальная сеть компьютеров', 'Одна большая программа', 'Тип принтера', 'Компьютерный вирус'], c: 0, e: 'Интернет связывает миллиарды устройств по всему миру.' },
+  { id: 'tec-5', cat: 'tech', q: 'Что означает аббревиатура WWW?', o: ['World Wide Web', 'World Web Wide', 'Wide World Web', 'Web World Wide'], c: 0, e: 'WWW — «всемирная паутина», система веб-страниц, связанных ссылками.' },
+  { id: 'tec-6', cat: 'tech', q: 'Что такое браузер?', o: ['Программа для просмотра сайтов', 'Часть компьютера', 'Язык программирования', 'Кнопка на клавиатуре'], c: 0, e: 'Chrome, Safari, Firefox, Edge и другие браузеры открывают веб-страницы.' },
+  { id: 'tec-7', cat: 'tech', q: 'Какой формат файла обычно используют для фотографий?', o: ['JPG', 'MP3', 'DOCX', 'EXE'], c: 0, e: 'JPG — популярный формат сжатия фотографий, а MP3 — формат звука.' },
+  { id: 'tec-8', cat: 'tech', q: 'Сколько бит в одном байте?', o: ['4', '8', '16', '10'], c: 1, e: 'В одном байте восемь бит; байт — минимальная адресуемая ячейка памяти.' },
+  { id: 'tec-9', cat: 'tech', q: 'Какая компания создала iPhone?', o: ['Apple', 'Samsung', 'Google', 'Nokia'], c: 0, e: 'Первый iPhone представил Стив Джобс в 2007 году.' },
+  { id: 'tec-10', cat: 'tech', q: 'Что означает аббревиатура «ИИ»?', o: ['Искусственный интеллект', 'Интернет-инструмент', 'Игровая индустрия', 'Информационный интерфейс'], c: 0, e: 'ИИ — технологии, которые позволяют компьютерам учиться и решать задачи.' },
+  { id: 'tec-11', cat: 'tech', q: 'Какой прибор позволяет печатать документы на бумаге?', o: ['Принтер', 'Сканер', 'Монитор', 'Процессор'], c: 0, e: 'Принтер выводит информацию на бумагу, а сканер, наоборот, оцифровывает её.' },
+  { id: 'tec-12', cat: 'tech', q: 'Что такое «облако» в технологиях?', o: ['Серверы в интернете для хранения данных', 'Погодное приложение', 'Вид монитора', 'Компьютерная игра'], c: 0, e: 'Облачные сервисы хранят файлы и программы на удалённых серверах, а не на твоём устройстве.' },
+
+  /* ===== ИСКУССТВО ===== */
+  { id: 'art-1', cat: 'art', q: 'Кто написал картину «Чёрный квадрат»?', o: ['Казимир Малевич', 'Василий Кандинский', 'Илья Репин', 'Иван Айвазовский'], c: 0, e: '«Чёрный квадрат» Казимир Малевич написал в 1915 году.' },
+  { id: 'art-2', cat: 'art', q: 'Кто автор картины «Мона Лиза»?', o: ['Леонардо да Винчи', 'Рафаэль', 'Микеланджело', 'Сандро Боттичелли'], c: 0, e: '«Мона Лиза» (Джоконда) была написана в начале XVI века.' },
+  { id: 'art-3', cat: 'art', q: 'Кто написал картину «Утро в сосновом лесу»?', o: ['Иван Шишкин', 'Исаак Левитан', 'Виктор Васнецов', 'Василий Суриков'], c: 0, e: 'Иван Шишкин написал картину в 1889 году; медведей на ней дописал Константин Савицкий.' },
+  { id: 'art-4', cat: 'art', q: 'В каком музее хранится «Мона Лиза»?', o: ['Лувр', 'Эрмитаж', 'Третьяковская галерея', 'Британский музей'], c: 0, e: '«Мона Лиза» хранится в парижском Лувре — одном из крупнейших музеев мира.' },
+  { id: 'art-5', cat: 'art', q: 'Какой цвет получится при смешивании синего и жёлтого?', o: ['Зелёный', 'Оранжевый', 'Фиолетовый', 'Коричневый'], c: 0, e: 'Синий и жёлтый — основные цвета, при смешивании они дают зелёный.' },
+  { id: 'art-6', cat: 'art', q: 'Как называют художника, который рисует море?', o: ['Маринист', 'Пейзажист', 'Портретист', 'Скульптор'], c: 0, e: 'Маринист изображает морские пейзажи; Иван Айвазовский написал около 6000 таких работ.' },
+  { id: 'art-7', cat: 'art', q: 'Кто создал статую «Давид»?', o: ['Микеланджело', 'Рафаэль', 'Огюст Роден', 'Фидий'], c: 0, e: 'Микеланджело создал статую «Давид» в 1501–1504 годах.' },
+  { id: 'art-8', cat: 'art', q: 'Как называется жанр живописи с изображением человека?', o: ['Портрет', 'Пейзаж', 'Натюрморт', 'Плакат'], c: 0, e: 'Портрет изображает конкретного человека, пейзаж — природу, натюрморт — предметы.' },
+  { id: 'art-9', cat: 'art', q: 'Что такое натюрморт?', o: ['Изображение неодушевлённых предметов', 'Изображение природы', 'Изображение животных', 'Изображение зданий'], c: 0, e: 'Натюрморт в переводе с французского — «мёртвая природа».' },
+  { id: 'art-10', cat: 'art', q: 'Какой музей Санкт-Петербурга — один из крупнейших в мире?', o: ['Эрмитаж', 'Лувр', 'Прадо', 'Уффици'], c: 0, e: 'Эрмитаж в Санкт-Петербурге хранит около трёх миллионов экспонатов.' },
+  { id: 'art-11', cat: 'art', q: 'Кто расписал потолок Сикстинской капеллы?', o: ['Микеланджело', 'Леонардо да Винчи', 'Рафаэль', 'Тициан'], c: 0, e: 'Микеланджело расписывал потолок Сикстинской капеллы в 1508–1512 годах.' },
+  { id: 'art-12', cat: 'art', q: 'Какой жанр живописи изображает природу?', o: ['Пейзаж', 'Портрет', 'Натюрморт', 'Анималистика'], c: 0, e: 'Пейзаж — жанр живописи, в котором главным объектом является природа.' },
+
+  /* ===== ЛОГИКА ===== */
+  { id: 'log-1', cat: 'logic', q: 'Что тяжелее: килограмм ваты или килограмм железа?', o: ['Одинаково', 'Железо', 'Вата', 'Зависит от цвета'], c: 0, e: 'Килограмм — мера массы: килограмм ваты весит ровно столько же, сколько килограмм железа.' },
+  { id: 'log-2', cat: 'logic', q: 'Продолжи последовательность: 2, 4, 8, 16, …', o: ['20', '24', '32', '18'], c: 2, e: 'Каждое следующее число в два раза больше предыдущего.' },
+  { id: 'log-3', cat: 'logic', q: 'Сколько месяцев в году имеют 28 дней?', o: ['1', '6', '12', '2'], c: 2, e: 'В каждом месяце есть 28-е число, поэтому таких месяцев 12.' },
+  { id: 'log-4', cat: 'logic', q: 'У фермера было 10 овец. Все, кроме 9, убежали. Сколько овец осталось?', o: ['9', '1', '10', '0'], c: 0, e: 'Убежали все, кроме девяти, — значит, осталось девять овец.' },
+  { id: 'log-5', cat: 'logic', q: 'Сколько раз можно вычесть 5 из 25?', o: ['Один раз', 'Пять раз', 'Двадцать пять раз', 'Бесконечно'], c: 0, e: 'После первого вычитания 25 − 5 = 20, дальше вычитать придётся уже из другого числа.' },
+  { id: 'log-6', cat: 'logic', q: 'Что идёт вверх и вниз, но остаётся на месте?', o: ['Лестница', 'Лифт', 'Самолёт', 'Мяч'], c: 0, e: 'Лестница ведёт вверх и вниз, но сама остаётся на месте.' },
+  { id: 'log-7', cat: 'logic', q: 'Если в полночь идёт дождь, можно ли ждать солнечную погоду через 72 часа?', o: ['Нет', 'Да', 'Да, если выглянет солнце', 'Зависит от ветра'], c: 0, e: 'Через 72 часа снова будет полночь, поэтому солнце светить не будет.' },
+  { id: 'log-8', cat: 'logic', q: 'Что имеет стрелки, но не стреляет?', o: ['Часы', 'Ружьё', 'Лук', 'Компас'], c: 0, e: 'У часов есть стрелки, но они не стреляют.' },
+  { id: 'log-9', cat: 'logic', q: 'Какое слово всегда пишется неправильно?', o: ['«Неправильно»', '«Ошибка»', '«Криво»', '«Плохо»'], c: 0, e: 'Слово «неправильно» всегда пишется неправильно — по определению.' },
+  { id: 'log-10', cat: 'logic', q: 'Ты обогнал бегуна, который занимал второе место. Какое место ты занял?', o: ['Первое', 'Второе', 'Третье', 'Четвёртое'], c: 1, e: 'Если обогнать второго, ты займёшь его место — станешь вторым.' },
+  { id: 'log-11', cat: 'logic', q: 'Сколько концов у трёх с половиной палок?', o: ['6', '7', '8', '9'], c: 2, e: 'Три целые палки — 6 концов, две половинки — ещё 2. Итого 8.' },
+  { id: 'log-12', cat: 'logic', q: 'Продолжи последовательность: 1, 1, 2, 3, 5, 8, …', o: ['11', '12', '13', '15'], c: 2, e: 'Это числа Фибоначчи: каждое равно сумме двух предыдущих (5 + 8 = 13).' }
+];
+
+/* Мини-клиент MQTT 3.1.1 поверх WebSocket (только QoS 0) — без внешних библиотек. */
+function _mqttEncodeLen(n) {
+  const out = [];
+  do {
+    let d = n % 128;
+    n = Math.floor(n / 128);
+    if (n > 0) d |= 128;
+    out.push(d);
+  } while (n > 0);
+  return out;
+}
+function _mqttConcat(arrs) {
+  let len = 0;
+  for (let i = 0; i < arrs.length; i++) len += arrs[i].length;
+  const out = new Uint8Array(len);
+  let off = 0;
+  for (let i = 0; i < arrs.length; i++) { out.set(arrs[i], off); off += arrs[i].length; }
+  return out;
+}
+function _mqttUtf(enc, s) {
+  const b = enc.encode(s);
+  const out = new Uint8Array(2 + b.length);
+  out[0] = (b.length >> 8) & 255;
+  out[1] = b.length & 255;
+  out.set(b, 2);
+  return out;
+}
+function _mqttPacket(first, body) {
+  const len = _mqttEncodeLen(body.length);
+  const out = new Uint8Array(1 + len.length + body.length);
+  out[0] = first;
+  out.set(len, 1);
+  out.set(body, 1 + len.length);
+  return out;
+}
+
+class MiniMQTT {
+  constructor(url) {
+    this.url = url;
+    this.ws = null;
+    this.buf = new Uint8Array(0);
+    this.pid = 1;
+    this.connected = false;
+    this.closedByUser = false;
+    this.enc = new TextEncoder();
+    this.dec = new TextDecoder();
+    this.pending = new Map();
+    this.pingTimer = null;
+    this.lastRx = 0;
+    this.onmessage = null;
+    this.onclose = null;
+    this._connectDone = null;
+  }
+
+  connect(timeoutMs) {
+    const self = this;
+    timeoutMs = timeoutMs || 7000;
+    return new Promise(function (resolve, reject) {
+      self.closedByUser = false;
+      let done = false;
+      const timer = setTimeout(function () {
+        try { if (self.ws) self.ws.close(); } catch (e) {}
+        finish(new Error('timeout'));
+      }, timeoutMs);
+      function finish(err) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        self._connectDone = null;
+        if (err) reject(err); else resolve();
+      }
+      self._connectDone = finish;
+      let ws;
+      try {
+        ws = new WebSocket(self.url, 'mqtt');
+      } catch (e) {
+        finish(e);
+        return;
+      }
+      ws.binaryType = 'arraybuffer';
+      self.ws = ws;
+      ws.onopen = function () { self._sendConnectPacket(); };
+      ws.onmessage = function (ev) { self._onData(ev.data); };
+      ws.onerror = function () { finish(new Error('network')); };
+      ws.onclose = function () {
+        if (self._connectDone) {
+          self._connectDone(new Error('closed'));
+          return;
+        }
+        self._handleClose();
+      };
+    });
+  }
+
+  _send(bytes) {
+    if (this.ws && this.ws.readyState === 1) this.ws.send(bytes);
+  }
+
+  _sendConnectPacket() {
+    const clientId = 'bbq_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+    const body = _mqttConcat([
+      _mqttUtf(this.enc, 'MQTT'),
+      new Uint8Array([4, 0x02, 0, 30]),
+      _mqttUtf(this.enc, clientId)
+    ]);
+    this._send(_mqttPacket(0x10, body));
+  }
+
+  subscribe(topic) {
+    const self = this;
+    return new Promise(function (resolve, reject) {
+      if (!self.connected) { reject(new Error('not connected')); return; }
+      const id = self.pid;
+      self.pid = self.pid >= 65535 ? 2 : self.pid + 1;
+      const body = _mqttConcat([
+        new Uint8Array([(id >> 8) & 255, id & 255]),
+        _mqttUtf(self.enc, topic),
+        new Uint8Array([0])
+      ]);
+      const timer = setTimeout(function () {
+        self.pending.delete(id);
+        reject(new Error('suback timeout'));
+      }, 6000);
+      self.pending.set(id, { resolve: resolve, reject: reject, timer: timer });
+      self._send(_mqttPacket(0x82, body));
+    });
+  }
+
+  publish(topic, payload) {
+    if (!this.connected) return false;
+    const body = _mqttConcat([_mqttUtf(this.enc, topic), this.enc.encode(payload)]);
+    this._send(_mqttPacket(0x30, body));
+    return true;
+  }
+
+  _onData(data) {
+    let chunk;
+    if (data instanceof ArrayBuffer) chunk = new Uint8Array(data);
+    else if (ArrayBuffer.isView(data)) chunk = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    else return;
+    const merged = new Uint8Array(this.buf.length + chunk.length);
+    merged.set(this.buf, 0);
+    merged.set(chunk, this.buf.length);
+    this.buf = merged;
+    this.lastRx = Date.now();
+
+    let buf = this.buf;
+    while (buf.length >= 2) {
+      let mult = 1, len = 0, i = 1, encoded = false;
+      while (i < buf.length && i <= 4) {
+        const d = buf[i];
+        len += (d & 127) * mult;
+        mult *= 128;
+        i++;
+        if ((d & 128) === 0) { encoded = true; break; }
+      }
+      if (!encoded) {
+        if (i > 4) this._hardClose();
+        return;
+      }
+      const total = i + len;
+      if (buf.length < total) return;
+      const type = buf[0] >> 4;
+      const flags = buf[0] & 15;
+      const body = buf.subarray(i, total);
+      buf = buf.slice(total);
+      this.buf = buf;
+      this._handlePacket(type, flags, body);
+      buf = this.buf;
+    }
+  }
+
+  _handlePacket(type, flags, body) {
+    if (type === 2) {
+      const rc = body.length > 1 ? body[1] : 1;
+      const done = this._connectDone;
+      if (rc === 0) {
+        this.connected = true;
+        this._startPing();
+        if (done) done(null);
+      } else {
+        if (done) done(new Error('connack ' + rc));
+        this._hardClose();
+      }
+    } else if (type === 9) {
+      const id = (body[0] << 8) | body[1];
+      const p = this.pending.get(id);
+      if (p) {
+        clearTimeout(p.timer);
+        this.pending.delete(id);
+        p.resolve();
+      }
+    } else if (type === 3) {
+      if (body.length < 2) return;
+      const tlen = (body[0] << 8) | body[1];
+      if (body.length < 2 + tlen) return;
+      const topic = this.dec.decode(body.subarray(2, 2 + tlen));
+      const qos = (flags >> 1) & 3;
+      let off = 2 + tlen;
+      if (qos > 0) off += 2;
+      const payload = this.dec.decode(body.subarray(off));
+      if (this.onmessage) {
+        try { this.onmessage(topic, payload); } catch (e) { console.error(e); }
+      }
+    }
+  }
+
+  _startPing() {
+    const self = this;
+    this._stopPing();
+    this.lastRx = Date.now();
+    this.pingTimer = setInterval(function () {
+      if (!self.connected) return;
+      if (Date.now() - self.lastRx > 45000) {
+        self._hardClose();
+        return;
+      }
+      self._send(new Uint8Array([0xc0, 0x00]));
+    }, 20000);
+  }
+
+  _stopPing() {
+    if (this.pingTimer) {
+      clearInterval(this.pingTimer);
+      this.pingTimer = null;
+    }
+  }
+
+  _hardClose() {
+    try { if (this.ws) this.ws.close(); } catch (e) {}
+  }
+
+  _handleClose() {
+    this._stopPing();
+    this.connected = false;
+    this.pending.forEach(function (p) {
+      clearTimeout(p.timer);
+      p.reject(new Error('closed'));
+    });
+    this.pending.clear();
+    if (!this.closedByUser && this.onclose) {
+      const cb = this.onclose;
+      this.onclose = null;
+      try { cb(); } catch (e) { console.error(e); }
+    }
+  }
+
+  close(sendDisconnect) {
+    this.closedByUser = true;
+    this._stopPing();
+    if (sendDisconnect !== false && this.connected) {
+      try { this._send(new Uint8Array([0xe0, 0x00])); } catch (e) {}
+    }
+    this.connected = false;
+    this.onmessage = null;
+    this.onclose = null;
+    try { if (this.ws) this.ws.close(); } catch (e) {}
+  }
+}
+
+(function () {
+'use strict';
+
+/* ==================== базовые утилиты ==================== */
+function byId(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function sampleN(arr, n) { return shuffle(arr.slice()).slice(0, Math.max(0, Math.min(n, arr.length))); }
+function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+function initials(name) {
+  const parts = String(name || '').trim().split(/\s+/).slice(0, 2);
+  let out = '';
+  for (const p of parts) out += p.charAt(0).toUpperCase();
+  return out || '?';
+}
+function safeColor(c) { return /^#[0-9a-fA-F]{6}$/.test(String(c || '')) ? c : '#8b5cf6'; }
+function avatarHtml(name, color) {
+  return '<span class="avatar" style="background:' + safeColor(color) + '">' + esc(initials(name)) + '</span>';
+}
+function plural(n, forms) {
+  const n10 = n % 10, n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return forms[0];
+  if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return forms[1];
+  return forms[2];
+}
+function cleanName(s) {
+  return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, 18) || 'Игрок';
+}
+
+/* ==================== данные ==================== */
+const CATS = window.BB_CATS || [];
+const QUESTIONS = window.BB_QUESTIONS || [];
+const CAT_BY_ID = {};
+CATS.forEach(function (c) { CAT_BY_ID[c.id] = c; });
+const COUNT_OPTIONS = [6, 10, 12];
+const TIME_OPTIONS = [15, 25, 40];
+const OPTION_KEYS = ['А', 'Б', 'В', 'Г'];
+const ICON_ATTR = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const ICONS = {
+  mix: '<svg ' + ICON_ATTR + '><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>',
+  flask: '<svg ' + ICON_ATTR + '><path d="M9 3h6"/><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/><path d="M8 15h8"/></svg>',
+  clock: '<svg ' + ICON_ATTR + '><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  globe: '<svg ' + ICON_ATTR + '><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>',
+  planet: '<svg ' + ICON_ATTR + '><circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg>',
+  book: '<svg ' + ICON_ATTR + '><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
+  film: '<svg ' + ICON_ATTR + '><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16"/><path d="M17 4v16"/><path d="M3 9h4"/><path d="M3 15h4"/><path d="M17 9h4"/><path d="M17 15h4"/></svg>',
+  note: '<svg ' + ICON_ATTR + '><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  trophy: '<svg ' + ICON_ATTR + '><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a3 3 0 0 0 3 3"/><path d="M17 6h3a3 3 0 0 1-3 3"/></svg>',
+  cpu: '<svg ' + ICON_ATTR + '><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4"/><path d="M15 2v4"/><path d="M9 18v4"/><path d="M15 18v4"/><path d="M2 9h4"/><path d="M2 15h4"/><path d="M18 9h4"/><path d="M18 15h4"/></svg>',
+  palette: '<svg ' + ICON_ATTR + '><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.2-1 1.7-2.2-.5-1.3.4-2.3 1.8-2.3H18a3 3 0 0 0 3-3.3A9 9 0 0 0 12 3Z"/><circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="17" cy="11" r="1" fill="currentColor" stroke="none"/></svg>',
+  bulb: '<svg ' + ICON_ATTR + '><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>'
+};
+
+/* ==================== состояние ==================== */
+const S = {
+  profile: null,
+  setup: { count: 10, time: 25 },
+  screen: 'home',
+  solo: null,
+  mp: null,
+  timer: null,
+  lastSolo: null,
+  shareText: ''
+};
+const el = {};
+
+/* ==================== звук ==================== */
+const Sound = {
+  ctx: null,
+  init: function () {
+    if (!this.ctx) {
+      try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} }
+  },
+  on: function () { return !S.profile || S.profile.sound !== false; },
+  tone: function (freq, dur, type, vol, delay, slideTo) {
+    if (!this.on()) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + (delay || 0);
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(this.ctx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  },
+  click: function () { this.tone(520, 0.06, 'triangle', 0.07); },
+  correct: function () { this.tone(660, 0.12, 'sine', 0.13); this.tone(990, 0.18, 'sine', 0.11, 0.09); },
+  wrong: function () { this.tone(220, 0.26, 'sawtooth', 0.08, 0, 110); },
+  tick: function () { this.tone(880, 0.035, 'square', 0.035); },
+  join: function () { this.tone(440, 0.08, 'triangle', 0.08); this.tone(660, 0.1, 'triangle', 0.07, 0.07); },
+  win: function () {
+    const self = this;
+    [523, 659, 784, 1047].forEach(function (f, i) { self.tone(f, 0.22, 'sine', 0.11, i * 0.11); });
+  }
+};
+
+/* ==================== профиль ==================== */
+function defaultProfile() {
+  return { name: '', sound: true, count: 10, time: 25, bestScore: 0, bestByCat: {}, stats: { games: 0, correct: 0, answered: 0, bestStreak: 0 } };
+}
+function loadProfile() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem('brainboom_profile') || 'null'); } catch (e) { p = null; }
+  const out = defaultProfile();
+  if (!p || typeof p !== 'object') return out;
+  out.name = typeof p.name === 'string' ? p.name.slice(0, 18) : '';
+  out.sound = p.sound !== false;
+  out.count = COUNT_OPTIONS.indexOf(p.count) >= 0 ? p.count : 10;
+  out.time = TIME_OPTIONS.indexOf(p.time) >= 0 ? p.time : 25;
+  out.bestScore = Math.max(0, Number(p.bestScore) || 0);
+  out.bestByCat = (p.bestByCat && typeof p.bestByCat === 'object') ? p.bestByCat : {};
+  const st = p.stats && typeof p.stats === 'object' ? p.stats : {};
+  out.stats = {
+    games: Math.max(0, Number(st.games) || 0),
+    correct: Math.max(0, Number(st.correct) || 0),
+    answered: Math.max(0, Number(st.answered) || 0),
+    bestStreak: Math.max(0, Number(st.bestStreak) || 0)
+  };
+  return out;
+}
+function saveProfile() {
+  try { localStorage.setItem('brainboom_profile', JSON.stringify(S.profile)); } catch (e) {}
+}
+
+/* ==================== toast / буфер / шаринг / конфетти ==================== */
+let toastTimer = 0;
+function toast(msg) {
+  if (!el.toast) return;
+  el.toast.textContent = msg;
+  el.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2800);
+}
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function shareResult() {
+  const text = S.shareText || 'Сыграй в БрейнБум — весёлый квиз для друзей!';
+  const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
+  const url = isWeb ? location.href.split('?')[0] : '';
+  const full = url ? text + ' ' + url : text;
+  function copyFallback() {
+    copyText(full).then(function (ok) { toast(ok ? 'Текст результата скопирован' : 'Не удалось скопировать'); });
+  }
+  if (navigator.share) {
+    const data = { title: 'БрейнБум', text: text };
+    if (url) data.url = url;
+    navigator.share(data).catch(function (err) {
+      if (err && err.name === 'AbortError') return;
+      copyFallback();
+    });
+  } else {
+    copyFallback();
+  }
+}
+const confettiState = { raf: 0 };
+function launchConfetti() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = el.confetti;
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = window.innerWidth, H = window.innerHeight;
+  cv.width = Math.floor(W * dpr);
+  cv.height = Math.floor(H * dpr);
+  cv.style.display = 'block';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const colors = ['#8b5cf6', '#ec4899', '#22d3ee', '#f59e0b', '#22c55e', '#f472b6', '#a78bfa'];
+  const parts = [];
+  for (let i = 0; i < 150; i++) {
+    parts.push({
+      x: W * (0.2 + Math.random() * 0.6), y: H * 0.22 + Math.random() * 50,
+      vx: (Math.random() - 0.5) * 9, vy: -6 - Math.random() * 9,
+      w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+      color: colors[i % colors.length], rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.3, life: 0
+    });
+  }
+  const start = performance.now();
+  cancelAnimationFrame(confettiState.raf);
+  function frame(now) {
+    const t = (now - start) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    let alive = 0;
+    for (const p of parts) {
+      p.vy += 0.22; p.x += p.vx; p.y += p.vy; p.vx *= 0.992; p.rot += p.vr; p.life += 1;
+      if (p.y < H + 30 && p.life < 330) {
+        alive++;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, Math.min(1, 1 - (p.life - 220) / 110));
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+    }
+    if (alive > 0 && t < 6) confettiState.raf = requestAnimationFrame(frame);
+    else { ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+  }
+  confettiState.raf = requestAnimationFrame(frame);
+}
+function animateCount(node, target, dur) {
+  if (!node) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    node.textContent = String(target);
+    return;
+  }
+  const start = performance.now();
+  function step(now) {
+    const k = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - k, 3);
+    node.textContent = String(Math.round(target * eased));
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ==================== экраны и главная ==================== */
+const SCREEN_NAMES = ['home', 'cats', 'game', 'result', 'mp-entry', 'mp-lobby'];
+function showScreen(name) {
+  SCREEN_NAMES.forEach(function (n) {
+    const node = el.screens[n];
+    if (node) node.classList.toggle('active', n === name);
+  });
+  S.screen = name;
+  if (name === 'home') refreshHome();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function refreshHome() {
+  if (!el.statGames) return;
+  const st = S.profile.stats;
+  el.statGames.textContent = String(st.games || 0);
+  el.statBest.textContent = String(S.profile.bestScore || 0);
+  el.statAcc.textContent = st.answered > 0 ? Math.round(st.correct / st.answered * 100) + '%' : '—';
+  el.sndOn.classList.toggle('hidden', !S.profile.sound);
+  el.sndOff.classList.toggle('hidden', !!S.profile.sound);
+}
+function renderCategoryGrid() {
+  el.catGrid.innerHTML = '';
+  CATS.forEach(function (c) {
+    const isMix = c.id === 'mix';
+    const count = isMix ? QUESTIONS.length : QUESTIONS.filter(function (q) { return q.cat === c.id; }).length;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cat-card' + (isMix ? ' mix' : '');
+    b.style.setProperty('--g1', c.grad[0]);
+    b.style.setProperty('--g2', c.grad[1]);
+    b.innerHTML = '<span class="cat-icon">' + (ICONS[c.icon] || ICONS.mix) + '</span>' +
+      '<span class="cat-text"><span class="cat-name">' + esc(c.name) + '</span>' +
+      '<span class="cat-desc">' + esc(c.desc) + '</span>' +
+      '<span class="cat-count">' + count + ' ' + plural(count, ['вопрос', 'вопроса', 'вопросов']) + '</span></span>';
+    b.addEventListener('click', function () { Sound.init(); Sound.click(); startSolo(c.id); });
+    el.catGrid.appendChild(b);
+  });
+}
+function renderSetupPills() {
+  el.countPills.innerHTML = '';
+  el.timePills.innerHTML = '';
+  COUNT_OPTIONS.forEach(function (n) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill' + (S.setup.count === n ? ' active' : '');
+    b.textContent = String(n);
+    b.addEventListener('click', function () {
+      S.setup.count = n; S.profile.count = n; saveProfile(); renderSetupPills(); Sound.click();
+    });
+    el.countPills.appendChild(b);
+  });
+  TIME_OPTIONS.forEach(function (n) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill' + (S.setup.time === n ? ' active' : '');
+    b.textContent = n + ' с';
+    b.addEventListener('click', function () {
+      S.setup.time = n; S.profile.time = n; saveProfile(); renderSetupPills(); Sound.click();
+    });
+    el.timePills.appendChild(b);
+  });
+}
+
+/* ==================== таймер ==================== */
+function startTimer(timeMs, onEnd) {
+  stopTimer();
+  const C = 2 * Math.PI * 32;
+  el.timerRing.style.strokeDasharray = String(C);
+  const ctx = { endAt: performance.now() + timeMs, total: Math.max(1, timeMs), onEnd: onEnd, iv: 0, lastSec: -1 };
+  S.timer = ctx;
+  function tick() {
+    if (S.timer !== ctx) return;
+    const left = Math.max(0, ctx.endAt - performance.now());
+    const frac = Math.max(0, Math.min(1, left / ctx.total));
+    el.timerRing.style.strokeDashoffset = String(C * (1 - frac));
+    const sec = Math.ceil(left / 1000);
+    if (sec !== ctx.lastSec) {
+      ctx.lastSec = sec;
+      el.timerNum.textContent = String(sec);
+      if (sec <= 5 && sec > 0) Sound.tick();
+    }
+    el.timerWrap.classList.toggle('low', frac <= 0.25);
+    if (left <= 0) {
+      stopTimer();
+      if (ctx.onEnd) ctx.onEnd();
+    }
+  }
+  tick();
+  ctx.iv = setInterval(tick, 100);
+}
+function stopTimer() {
+  if (S.timer) {
+    clearInterval(S.timer.iv);
+    clearTimeout(S.timer.iv);
+    S.timer = null;
+  }
+  if (el.timerWrap) el.timerWrap.classList.remove('low');
+}
+function extendTimer(ms) {
+  if (!S.timer) return false;
+  S.timer.endAt += ms;
+  S.timer.total += ms;
+  return true;
+}
+
+/* ==================== общий вид вопроса ==================== */
+function optionBtns() {
+  return Array.prototype.slice.call(el.options.querySelectorAll('.option'));
+}
+function renderOptions(opts, onPick) {
+  el.options.innerHTML = '';
+  opts.forEach(function (text, i) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'option';
+    const key = document.createElement('span');
+    key.className = 'option-key';
+    key.textContent = OPTION_KEYS[i] || String(i + 1);
+    const txt = document.createElement('span');
+    txt.className = 'option-text';
+    txt.textContent = text;
+    b.appendChild(key);
+    b.appendChild(txt);
+    b.addEventListener('click', function () { onPick(i); });
+    el.options.appendChild(b);
+  });
+}
+function showQuestionView(cfg) {
+  el.gameCat.textContent = cfg.catName || '';
+  el.gameRoom.textContent = cfg.room ? ('Комната ' + cfg.room) : '';
+  el.gameRoom.classList.toggle('hidden', !cfg.room);
+  el.gameRoom.classList.remove('warn');
+  el.gameCounter.textContent = cfg.counter || '';
+  el.gameQuestion.textContent = cfg.text || '';
+  el.gameScore.textContent = String(cfg.score || 0);
+  el.gameProgress.style.width = (cfg.progress || 0) + '%';
+  if (cfg.streak) {
+    el.gameStreak.textContent = cfg.streak;
+    el.gameStreak.classList.remove('hidden');
+  } else {
+    el.gameStreak.classList.add('hidden');
+  }
+  el.feedback.classList.add('hidden');
+  el.feedback.classList.remove('ok', 'bad');
+  el.gameStandings.classList.add('hidden');
+  el.gameStandings.innerHTML = '';
+  el.feedbackAnswer.classList.add('hidden');
+  el.gameNext.classList.remove('hidden');
+  el.gameNext.disabled = false;
+  el.gameNext.textContent = 'Далее';
+  el.waitHost.classList.add('hidden');
+  el.hints.classList.toggle('hidden', !cfg.showHints);
+  el.mpStatus.classList.toggle('hidden', !cfg.showMpStatus);
+  el.mpStatus.textContent = cfg.mpStatus || '';
+  el.timerWrap.classList.remove('low');
+  renderOptions(cfg.options || [], cfg.onPick || function () {});
+}
+function showFeedback(cfg) {
+  optionBtns().forEach(function (b, i) {
+    b.disabled = true;
+    b.classList.remove('selected', 'dim', 'gone');
+    if (i === cfg.correctIdx) b.classList.add('correct');
+    else if (cfg.choice === i && !cfg.ok) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  el.feedback.classList.remove('hidden', 'ok', 'bad');
+  el.feedback.classList.add(cfg.ok ? 'ok' : 'bad');
+  el.feedbackHead.textContent = cfg.ok ? pickOne(['Верно!', 'Точно!', 'В точку!', 'Отлично!'])
+    : (cfg.timedOut ? 'Время вышло' : 'Неверно');
+  el.feedbackPoints.textContent = cfg.ok ? ('+' + cfg.gained) : '+0';
+  el.feedbackPoints.classList.toggle('zero', !cfg.ok);
+  if (!cfg.ok && cfg.correctText) {
+    el.feedbackAnswer.textContent = 'Правильный ответ: ' + cfg.correctText;
+    el.feedbackAnswer.classList.remove('hidden');
+  } else {
+    el.feedbackAnswer.classList.add('hidden');
+  }
+  el.feedbackFact.textContent = cfg.exp || '';
+  if (cfg.standingsHtml) {
+    el.gameStandings.innerHTML = cfg.standingsHtml;
+    el.gameStandings.classList.remove('hidden');
+  } else {
+    el.gameStandings.classList.add('hidden');
+    el.gameStandings.innerHTML = '';
+  }
+  if (cfg.showNext) {
+    el.gameNext.classList.remove('hidden');
+    el.gameNext.disabled = false;
+    el.gameNext.textContent = cfg.nextLabel || 'Далее';
+  } else {
+    el.gameNext.classList.add('hidden');
+  }
+  el.waitHost.classList.toggle('hidden', !cfg.waitHost);
+  try { el.feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+function updateGameScore(n) {
+  el.gameScore.textContent = String(n);
+  el.gameScore.classList.remove('bump');
+  void el.gameScore.offsetWidth;
+  el.gameScore.classList.add('bump');
+  setTimeout(function () { el.gameScore.classList.remove('bump'); }, 180);
+}
+
+
+/* ==================== соло-игра ==================== */
+function prepareQuestion(q) {
+  const correctText = q.o[q.c];
+  const opts = shuffle(q.o.slice());
+  return { id: q.id, cat: q.cat, text: q.q, opts: opts, correctIdx: Math.max(0, opts.indexOf(correctText)), exp: q.e };
+}
+function startSolo(catId) {
+  if (S.mp) resetMp();
+  stopTimer();
+  const cat = CAT_BY_ID[catId] || CAT_BY_ID.mix;
+  const pool = cat.id === 'mix' ? QUESTIONS.slice() : QUESTIONS.filter(function (q) { return q.cat === cat.id; });
+  const count = Math.max(1, Math.min(S.setup.count, pool.length));
+  const picked = sampleN(pool, count).map(prepareQuestion);
+  S.solo = {
+    catId: cat.id, cat: cat, questions: picked, idx: 0, total: picked.length,
+    score: 0, correct: 0, streak: 0, bestStreak: 0, answers: [],
+    timeMs: S.setup.time * 1000, hints: { fifty: 1, time: 1 }, fiftyUsed: false, locked: false,
+    startedAt: performance.now()
+  };
+  showScreen('game');
+  renderSoloQuestion();
+}
+function renderSoloQuestion() {
+  const g = S.solo;
+  if (!g) return;
+  const q = g.questions[g.idx];
+  g.locked = false;
+  g.fiftyUsed = false;
+  showQuestionView({
+    catName: g.cat.name,
+    room: '',
+    counter: 'Вопрос ' + (g.idx + 1) + ' из ' + g.total,
+    text: q.text,
+    options: q.opts,
+    score: g.score,
+    streak: g.streak >= 2 ? 'Серия ' + g.streak : '',
+    progress: (g.idx / g.total) * 100,
+    showHints: true,
+    showMpStatus: false,
+    onPick: function (i) { soloAnswer(i, false); }
+  });
+  updateHintButtons();
+  startTimer(g.timeMs, function () { soloAnswer(-1, true); });
+}
+function updateHintButtons() {
+  const g = S.solo;
+  el.hintFiftyCount.textContent = String(g ? g.hints.fifty : 0);
+  el.hintTimeCount.textContent = String(g ? g.hints.time : 0);
+  el.hintFifty.disabled = !g || g.locked || g.hints.fifty <= 0;
+  el.hintTime.disabled = !g || g.locked || g.hints.time <= 0;
+}
+function useFifty() {
+  const g = S.solo;
+  if (!g || g.locked || g.hints.fifty <= 0) return;
+  g.hints.fifty--;
+  g.fiftyUsed = true;
+  updateHintButtons();
+  const q = g.questions[g.idx];
+  const wrongIdx = [];
+  for (let i = 0; i < q.opts.length; i++) if (i !== q.correctIdx) wrongIdx.push(i);
+  shuffle(wrongIdx);
+  const remove = wrongIdx.slice(0, 2);
+  optionBtns().forEach(function (b, i) {
+    if (remove.indexOf(i) >= 0) { b.classList.add('gone'); b.disabled = true; }
+  });
+  Sound.click();
+  toast('Два неверных варианта скрыты');
+}
+function useTime() {
+  const g = S.solo;
+  if (!g || g.locked || g.hints.time <= 0) return;
+  if (!extendTimer(10000)) return;
+  g.hints.time--;
+  updateHintButtons();
+  Sound.click();
+  toast('+10 секунд');
+}
+function soloAnswer(choice, timedOut) {
+  const g = S.solo;
+  if (!g || g.locked) return;
+  g.locked = true;
+  let leftMs = 0;
+  if (S.timer) leftMs = Math.max(0, S.timer.endAt - performance.now());
+  stopTimer();
+  const q = g.questions[g.idx];
+  const ok = choice === q.correctIdx;
+  let gained = 0;
+  if (ok) {
+    if (g.fiftyUsed) {
+      gained = 50;
+    } else {
+      const speed = Math.round(50 * Math.min(1, leftMs / g.timeMs));
+      const streakBonus = Math.min(g.streak, 5) * 10;
+      gained = 100 + speed + streakBonus;
+    }
+    g.correct++;
+    g.streak++;
+    g.bestStreak = Math.max(g.bestStreak, g.streak);
+  } else {
+    g.streak = 0;
+  }
+  g.score += gained;
+  g.answers.push({
+    text: q.text, opts: q.opts, correctIdx: q.correctIdx, choice: choice,
+    ok: ok, gained: gained, exp: q.exp, timeLeft: Math.round(leftMs / 100)
+  });
+  showFeedback({
+    ok: ok,
+    choice: choice,
+    correctIdx: q.correctIdx,
+    timedOut: !!timedOut && choice < 0,
+    gained: gained,
+    correctText: q.opts[q.correctIdx],
+    exp: q.exp,
+    showNext: true,
+    nextLabel: g.idx + 1 >= g.total ? 'К результатам' : 'Далее',
+    waitHost: false
+  });
+  el.gameProgress.style.width = ((g.idx + 1) / g.total * 100) + '%';
+  updateGameScore(g.score);
+  if (g.streak >= 2) {
+    el.gameStreak.textContent = 'Серия ' + g.streak;
+    el.gameStreak.classList.remove('hidden');
+  } else {
+    el.gameStreak.classList.add('hidden');
+  }
+  updateHintButtons();
+  if (ok) Sound.correct(); else Sound.wrong();
+}
+function soloNext() {
+  const g = S.solo;
+  if (!g || !g.locked) return;
+  if (g.idx + 1 >= g.total) { finishSolo(); return; }
+  g.idx++;
+  renderSoloQuestion();
+}
+function resultSubFor(acc) {
+  if (acc >= 90) return 'Ты настоящий эрудит — так держать!';
+  if (acc >= 70) return 'Отличный результат, до максимума рукой подать.';
+  if (acc >= 50) return 'Неплохо! Ещё пара игр — и будет отлично.';
+  return 'Не сдавайся: потренируйся и попробуй снова.';
+}
+function finishSolo() {
+  const g = S.solo;
+  if (!g) return;
+  stopTimer();
+  const acc = Math.round((g.correct / g.total) * 100);
+  const durationSec = Math.max(1, Math.round((performance.now() - g.startedAt) / 1000));
+  const prevBest = S.profile.bestScore || 0;
+  const isRecord = g.score > prevBest;
+  const st = S.profile.stats;
+  st.games = (st.games || 0) + 1;
+  st.answered = (st.answered || 0) + g.total;
+  st.correct = (st.correct || 0) + g.correct;
+  st.bestStreak = Math.max(st.bestStreak || 0, g.bestStreak);
+  if (isRecord) S.profile.bestScore = g.score;
+  if (!S.profile.bestByCat) S.profile.bestByCat = {};
+  if (g.score > (S.profile.bestByCat[g.catId] || 0)) S.profile.bestByCat[g.catId] = g.score;
+  saveProfile();
+  S.lastSolo = { catId: g.catId };
+  S.shareText = 'Я набрал ' + g.score + ' очков в БрейнБум (' + g.correct + ' из ' + g.total + ' верно, тема «' + g.cat.name + '»)! Попробуй и ты:';
+  renderSoloResult(g, acc, durationSec, isRecord, prevBest);
+  S.solo = null;
+  showScreen('result');
+  if (acc >= 70) launchConfetti();
+  Sound.win();
+}
+function renderSoloResult(g, acc, durationSec, isRecord, prevBest) {
+  const grade = acc >= 90 ? 'Эрудит' : acc >= 70 ? 'Знаток' : acc >= 50 ? 'Хороший результат' : 'Есть куда расти';
+  const mins = Math.floor(durationSec / 60);
+  const secs = durationSec % 60;
+  const timeStr = mins > 0 ? (mins + ':' + String(secs).padStart(2, '0')) : (secs + ' с');
+  const wrong = g.answers.filter(function (a) { return !a.ok; });
+  let reviewHtml = '';
+  if (wrong.length) {
+    reviewHtml = '<div class="review"><h3>Разбор ошибок (' + wrong.length + ')</h3>' + wrong.map(function (a) {
+      const yours = (a.choice >= 0 && a.opts[a.choice])
+        ? '<span class="bad">' + esc(a.opts[a.choice]) + '</span>'
+        : '<span class="bad">нет ответа</span>';
+      const right = '<span class="good">' + esc(a.opts[a.correctIdx]) + '</span>';
+      return '<div class="review-item"><div class="review-q">' + esc(a.text) + '</div>' +
+        '<div class="review-ans">Твой ответ: ' + yours + ' · Верно: ' + right + '</div>' +
+        '<div class="review-exp">' + esc(a.exp || '') + '</div></div>';
+    }).join('') + '</div>';
+  } else {
+    reviewHtml = '<div class="review"><h3>Ни одной ошибки — идеальный раунд!</h3></div>';
+  }
+  const subText = isRecord && prevBest
+    ? 'Прошлый рекорд — ' + prevBest + ' очков. ' + grade + '!'
+    : resultSubFor(acc);
+  el.resultBody.innerHTML =
+    '<div class="result-card">' +
+      '<div class="result-eyebrow">' + esc(g.cat.name) + ' · ' + g.total + ' ' + plural(g.total, ['вопрос', 'вопроса', 'вопросов']) + '</div>' +
+      '<div class="result-score" id="result-score">0</div>' +
+      '<div class="result-score-label">очков</div>' +
+      '<div class="result-grade' + (isRecord ? ' record' : '') + '">' + (isRecord ? 'Новый рекорд!' : grade) + '</div>' +
+      '<div class="result-sub">' + esc(subText) + '</div>' +
+      '<div class="stats-grid">' +
+        '<div class="stat-box"><b>' + g.correct + '/' + g.total + '</b><span>верных</span></div>' +
+        '<div class="stat-box"><b>' + acc + '%</b><span>точность</span></div>' +
+        '<div class="stat-box"><b>' + g.bestStreak + '</b><span>лучшая серия</span></div>' +
+        '<div class="stat-box"><b>' + timeStr + '</b><span>время</span></div>' +
+      '</div>' +
+      '<div class="result-actions">' +
+        '<button class="btn btn-primary" data-action="again" type="button">Сыграть ещё</button>' +
+        '<button class="btn btn-ghost" data-action="share" type="button">Поделиться</button>' +
+        '<button class="btn btn-ghost" data-action="home" type="button">В меню</button>' +
+      '</div>' +
+      reviewHtml +
+    '</div>';
+  animateCount(el.resultBody.querySelector('#result-score'), g.score, 900);
+}
+
+
+/* ==================== мультиплеер: общая часть ==================== */
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const TOPIC_PREFIX = 'brainboom-v1/';
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const MP_TIME_MS = 20000;
+const MAX_PLAYERS = 10;
+const AVATAR_COLORS = ['#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#14b8a6', '#f97316', '#a855f7', '#06b6d4'];
+const CYR_TO_LAT = { 'А': 'A', 'В': 'B', 'С': 'C', 'Е': 'E', 'Н': 'H', 'К': 'K', 'М': 'M', 'Р': 'P', 'Т': 'T', 'У': 'Y' };
+
+function colorFor(id) { return AVATAR_COLORS[hashStr(String(id)) % AVATAR_COLORS.length]; }
+function genCode() {
+  let out = '';
+  const arr = new Uint32Array(5);
+  (window.crypto || window.msCrypto).getRandomValues(arr);
+  for (let i = 0; i < 5; i++) out += CODE_ALPHABET[arr[i] % CODE_ALPHABET.length];
+  return out;
+}
+function normalizeCode(raw) {
+  const s = String(raw || '').toUpperCase();
+  let out = '';
+  for (const ch of s) {
+    const mapped = CYR_TO_LAT[ch] || ch;
+    if (CODE_ALPHABET.indexOf(mapped) >= 0) out += mapped;
+  }
+  return out.slice(0, 5);
+}
+function roomLink(room) {
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return 'Код комнаты: ' + room;
+  return location.origin + location.pathname + '?room=' + room;
+}
+function freshMp(role, room, name) {
+  const id = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const me = { id: id, name: cleanName(name), color: colorFor(id) };
+  return {
+    role: role, room: room, topic: TOPIC_PREFIX + room,
+    me: me, hostId: role === 'host' ? id : '',
+    client: null, connected: false, connState: 'connecting', leaving: false,
+    players: [], state: 'lobby', cat: 'mix', count: 10,
+    questions: [], idx: -1, total: 0, q: null, correctIdx: -1, exp: '', qStartedAt: 0,
+    answers: {}, myChoice: null, myAnswered: false, myScore: 0,
+    reveal: null, finish: null, joined: role === 'host',
+    answeredCount: 0, playerTotal: 0, pendingAnswer: null, hostLastSeen: Date.now(),
+    lobbySig: '', closing: false,
+    timers: { reconnect: 0, sync: 0, hb: 0, join: 0, question: 0, revealDelay: 0, slow: 0 },
+    reconnectAttempt: 0
+  };
+}
+function clearMpTimers(mp) {
+  Object.keys(mp.timers).forEach(function (k) {
+    clearTimeout(mp.timers[k]);
+    clearInterval(mp.timers[k]);
+    mp.timers[k] = 0;
+  });
+}
+function resetMp() {
+  const mp = S.mp;
+  if (!mp) return;
+  mp.leaving = true;
+  clearMpTimers(mp);
+  if (mp.client) {
+    try { mp.client.close(true); } catch (e) {}
+    mp.client = null;
+  }
+  S.mp = null;
+}
+function findPlayer(mp, id) {
+  for (const p of mp.players) if (p.id === id) return p;
+  return null;
+}
+function playerWire(p) {
+  return { id: p.id, name: p.name, color: p.color, score: p.score || 0, correct: p.correct || 0, online: !!p.online };
+}
+function sendGuest(obj) {
+  const mp = S.mp;
+  if (!mp) return false;
+  obj.f = mp.me.id;
+  if (mp.client && mp.connected) return mp.client.publish(mp.topic, JSON.stringify(obj));
+  return false;
+}
+function hostPublish(obj) {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host') return false;
+  obj.f = mp.me.id;
+  if (mp.client && mp.connected) return mp.client.publish(mp.topic, JSON.stringify(obj));
+  return false;
+}
+function updateConn(state) {
+  const mp = S.mp;
+  if (!mp) return;
+  if (state) mp.connState = state;
+  let st = mp.connState;
+  if (st === 'online' && mp.role === 'guest' && mp.joined && Date.now() - mp.hostLastSeen > 10000) st = 'waiting';
+  if (el.lobbyDot) {
+    el.lobbyDot.className = 'conn-dot ' + (st === 'online' ? 'online' : st === 'waiting' ? 'connecting' : (st === 'connecting' ? 'connecting' : 'offline'));
+  }
+  if (el.lobbyStatusText) {
+    el.lobbyStatusText.textContent = st === 'online' ? 'Подключено'
+      : st === 'connecting' ? 'Подключение к комнате…'
+      : st === 'waiting' ? 'Ждём ответа от ведущего…' : 'Переподключение…';
+  }
+  if (el.gameRoom) el.gameRoom.classList.toggle('warn', st !== 'online' && S.screen === 'game');
+  if (mp.role === 'host' && el.startMp) el.startMp.disabled = !mp.connected;
+}
+async function connectBroker() {
+  let lastErr = null;
+  for (let i = 0; i < BROKERS.length; i++) {
+    const c = new MiniMQTT(BROKERS[i]);
+    try {
+      await c.connect(5500);
+      return c;
+    } catch (e) {
+      lastErr = e;
+      try { c.close(false); } catch (e2) {}
+    }
+  }
+  throw lastErr || new Error('no broker');
+}
+async function openRoomConnection(isReconnect) {
+  const mp = S.mp;
+  if (!mp) return false;
+  updateConn('connecting');
+  try {
+    const client = await connectBroker();
+    if (S.mp !== mp || mp.leaving) {
+      try { client.close(true); } catch (e) {}
+      return false;
+    }
+    mp.client = client;
+    client.onmessage = function (topic, payload) {
+      if (S.mp === mp && topic === mp.topic) mpOnMessage(payload);
+    };
+    client.onclose = function () {
+      if (S.mp === mp && !mp.leaving) mpOnDisconnect();
+    };
+    await client.subscribe(mp.topic);
+    if (S.mp !== mp || mp.leaving) {
+      try { client.close(true); } catch (e) {}
+      return false;
+    }
+    mp.connected = true;
+    mp.reconnectAttempt = 0;
+    updateConn('online');
+    if (isReconnect) toast('Связь восстановлена');
+    mpAfterConnect(isReconnect);
+    return true;
+  } catch (e) {
+    if (S.mp !== mp || mp.leaving) return false;
+    mp.connected = false;
+    updateConn('reconnecting');
+    scheduleReconnect();
+    return false;
+  }
+}
+function mpOnDisconnect() {
+  const mp = S.mp;
+  if (!mp || mp.leaving) return;
+  mp.connected = false;
+  mp.client = null;
+  updateConn('reconnecting');
+  if (S.screen === 'mp-lobby') renderLobby();
+  scheduleReconnect();
+}
+function scheduleReconnect() {
+  const mp = S.mp;
+  if (!mp || mp.leaving) return;
+  clearTimeout(mp.timers.reconnect);
+  const delay = Math.min(6000, 700 * Math.pow(1.7, mp.reconnectAttempt));
+  mp.reconnectAttempt++;
+  mp.timers.reconnect = setTimeout(function () {
+    if (S.mp === mp && !mp.leaving) openRoomConnection(true);
+  }, delay);
+}
+function mpAfterConnect(isReconnect) {
+  const mp = S.mp;
+  if (!mp) return;
+  if (mp.role === 'host') {
+    startHostLoop();
+    if (mp.state === 'lobby') hostPublishLobby(); else hostPublishSync();
+    if (S.screen === 'mp-lobby') renderLobby();
+  } else {
+    sendGuest({ t: 'join', name: mp.me.name });
+    if (mp.pendingAnswer && mp.state === 'question') {
+      const pa = mp.pendingAnswer;
+      mp.pendingAnswer = null;
+      sendGuest(pa);
+    }
+  }
+}
+function mpOnMessage(raw) {
+  const mp = S.mp;
+  if (!mp) return;
+  let msg;
+  try { msg = JSON.parse(raw); } catch (e) { return; }
+  if (!msg || typeof msg !== 'object') return;
+  if (!msg.f || msg.f === mp.me.id) return;
+  if (typeof msg.t !== 'string') return;
+  if (mp.role === 'host') hostOnMessage(msg);
+  else guestOnMessage(msg);
+}
+function safeMessage(msg) { return msg && typeof msg === 'object'; }
+
+/* ==================== мультиплеер: игровой экран ==================== */
+function currentScoreFromPlayers(id) {
+  const mp = S.mp;
+  const p = mp ? findPlayer(mp, id) : null;
+  return p ? (p.score || 0) : 0;
+}
+function sanitizeQuestion(q) {
+  if (!q || typeof q !== 'object') return null;
+  const text = String(q.text || '');
+  const opts = Array.isArray(q.opts) ? q.opts.slice(0, 6).map(String) : [];
+  if (!text || opts.length < 2) return null;
+  return {
+    qid: String(q.qid || ''), cat: String(q.cat || 'mix'), text: text, opts: opts,
+    timeMs: Number(q.timeMs) || MP_TIME_MS, idx: Number(q.idx) || 0, total: Number(q.total) || 1
+  };
+}
+function renderMpQuestion() {
+  const mp = S.mp;
+  if (!mp || !mp.q) return;
+  const q = mp.q;
+  const cat = CAT_BY_ID[q.cat] || { name: 'Вопрос' };
+  mp.myChoice = null;
+  mp.myAnswered = false;
+  showQuestionView({
+    catName: cat.name,
+    room: mp.room,
+    counter: 'Вопрос ' + (q.idx + 1) + ' из ' + q.total,
+    text: q.text,
+    options: q.opts,
+    score: mp.myScore || 0,
+    streak: '',
+    progress: (q.idx / q.total) * 100,
+    showHints: false,
+    showMpStatus: true,
+    mpStatus: '',
+    onPick: function (i) { mpPick(i, false); }
+  });
+  el.hints.classList.add('hidden');
+  el.gameRoom.classList.remove('warn');
+  updateConn();
+  updateMpStatus();
+}
+function updateMpStatus() {
+  const mp = S.mp;
+  if (!mp) return;
+  if (mp.state === 'question') {
+    let total = 1, n = 0;
+    if (mp.role === 'host') {
+      total = mp.players.filter(function (p) { return p.online || p.id === mp.me.id; }).length;
+      n = Object.keys(mp.answers).length;
+    } else {
+      total = mp.playerTotal || mp.players.filter(function (p) { return p.online; }).length || mp.players.length || 1;
+      n = mp.answeredCount || 0;
+    }
+    let text = 'Ответили: ' + n + ' из ' + Math.max(total, n, 1);
+    if (mp.myAnswered) text += ' · твой ответ принят';
+    el.mpStatus.textContent = text;
+  }
+}
+function startMpQuestionTimer(ms) {
+  startTimer(ms, function () {
+    const mp = S.mp;
+    if (!mp || mp.state !== 'question' || !mp.q) return;
+    if (mp.myAnswered) return;
+    mpPick(-1, true);
+  });
+}
+function markMyPick(choice) {
+  optionBtns().forEach(function (b, i) {
+    b.disabled = true;
+    b.classList.remove('selected', 'dim');
+    if (i === choice) b.classList.add('selected');
+    else b.classList.add('dim');
+  });
+}
+function mpPick(choice, timedOut) {
+  const mp = S.mp;
+  if (!mp || mp.state !== 'question' || !mp.q || mp.myAnswered) return;
+  mp.myAnswered = true;
+  mp.myChoice = choice;
+  stopTimer();
+  markMyPick(choice);
+  if (mp.role === 'host') {
+    const elapsed = Date.now() - mp.qStartedAt;
+    mp.answers[mp.me.id] = { choice: choice, tMs: Math.max(0, Math.min(elapsed, mp.q.timeMs)) };
+    hostPublishProgress();
+    updateMpStatus();
+    maybeHostCountdownReveal();
+  } else {
+    const ans = { t: 'answer', idx: mp.idx, choice: choice };
+    if (mp.connected) sendGuest(ans);
+    else mp.pendingAnswer = { t: 'answer', idx: mp.idx, choice: choice };
+    updateMpStatus();
+  }
+  if (!timedOut) Sound.click();
+  else el.mpStatus.textContent = (el.mpStatus.textContent || '') + ' · время вышло';
+}
+function renderStandings(scores, myId) {
+  return scores.map(function (s, i) {
+    return '<div class="standing-row' + (s.id === myId ? ' me' : '') + '">' +
+      '<span class="standing-rank">' + (i + 1) + '</span>' +
+      avatarHtml(s.name, s.color) +
+      '<span class="standing-name">' + esc(s.name) + '</span>' +
+      '<span class="standing-delta' + (s.delta > 0 ? '' : ' zero') + '">' + (s.delta > 0 ? '+' + s.delta : '+0') + '</span>' +
+      '<span class="standing-score">' + (s.score || 0) + '</span>' +
+    '</div>';
+  }).join('');
+}
+function applyRevealUI(reveal, isHost) {
+  const mp = S.mp;
+  if (!mp || !mp.q) return;
+  stopTimer();
+  const correctIdx = Number(reveal.correctIdx) || 0;
+  const myId = mp.me.id;
+  let mine = null;
+  for (const s of reveal.scores) if (s.id === myId) { mine = s; break; }
+  const choice = mine ? mine.choice : -1;
+  mp.myChoice = choice;
+  mp.myAnswered = true;
+  const ok = choice >= 0 && choice === correctIdx;
+  const gained = mine ? mine.delta : 0;
+  const correctText = mp.q.opts[correctIdx] || '';
+  const standingsHtml = renderStandings(reveal.scores, myId);
+  mp.myScore = mine ? mine.score : 0;
+  updateGameScore(mp.myScore);
+  const isLast = mp.idx + 1 >= mp.total;
+  showFeedback({
+    ok: ok,
+    choice: choice,
+    correctIdx: correctIdx,
+    timedOut: choice < 0,
+    gained: gained,
+    correctText: correctText,
+    exp: reveal.exp || mp.exp || '',
+    standingsHtml: standingsHtml,
+    showNext: !!isHost,
+    nextLabel: isLast ? 'К результатам' : 'Следующий вопрос',
+    waitHost: !isHost
+  });
+  el.gameProgress.style.width = ((mp.idx + 1) / mp.total * 100) + '%';
+  if (ok) Sound.correct(); else Sound.wrong();
+}
+
+
+/* ==================== мультиплеер: ведущий ==================== */
+function createRoom() {
+  const name = readName();
+  if (!name) return;
+  resetMp();
+  clearEntryMessages();
+  const room = genCode();
+  S.mp = freshMp('host', room, name);
+  const mp = S.mp;
+  mp.players = [{ id: mp.me.id, name: mp.me.name, color: mp.me.color, score: 0, correct: 0, online: true, lastSeen: Date.now() }];
+  showScreen('mp-lobby');
+  renderLobby();
+  openRoomConnection(false);
+  clearTimeout(mp.timers.slow);
+  mp.timers.slow = setTimeout(function () {
+    if (S.mp === mp && !mp.connected) {
+      toast('Пока не получается подключиться к сети. Проверь интернет — мы продолжаем пытаться.');
+    }
+  }, 9000);
+}
+function hostPublishLobby() {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host') return;
+  hostPublish({
+    t: 'lobby', room: mp.room, cat: mp.cat, count: mp.count,
+    players: mp.players.map(playerWire)
+  });
+}
+function hostPublishSync() {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host') return;
+  if (mp.state === 'lobby') { hostPublishLobby(); return; }
+  if (mp.state === 'question' && mp.q) {
+    const remainingMs = Math.max(0, mp.q.timeMs - (Date.now() - mp.qStartedAt));
+    const active = mp.players.filter(function (p) { return p.online || p.id === mp.me.id; }).length;
+    hostPublish({
+      t: 'sync', state: 'question', idx: mp.idx, total: mp.total,
+      qid: mp.q.qid, cat: mp.q.cat, text: mp.q.text, opts: mp.q.opts,
+      timeMs: mp.q.timeMs, remainingMs: remainingMs,
+      answered: Object.keys(mp.answers).length, needed: active,
+      players: mp.players.map(playerWire)
+    });
+  } else if (mp.state === 'reveal' && mp.reveal) {
+    hostPublish({
+      t: 'sync', state: 'reveal', idx: mp.reveal.idx, total: mp.reveal.total,
+      correctIdx: mp.reveal.correctIdx, exp: mp.reveal.exp, scores: mp.reveal.scores,
+      timeMs: mp.reveal.timeMs, q: mp.q,
+      players: mp.players.map(playerWire)
+    });
+  } else if (mp.state === 'finish' && mp.finish) {
+    hostPublish({
+      t: 'sync', state: 'finish', total: mp.finish.total, cat: mp.finish.cat,
+      count: mp.finish.count, scores: mp.finish.scores,
+      players: mp.players.map(playerWire)
+    });
+  }
+}
+function startHostLoop() {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host') return;
+  clearInterval(mp.timers.sync);
+  mp.timers.sync = setInterval(function () {
+    if (S.mp === mp && !mp.leaving) hostTick();
+  }, 2500);
+}
+function hostTick() {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host') return;
+  const now = Date.now();
+  for (const p of mp.players) {
+    if (p.id === mp.me.id) continue;
+    const online = now - (p.lastSeen || 0) < 9000;
+    p.online = online;
+  }
+  if (mp.state === 'lobby') {
+    const before = mp.players.length;
+    mp.players = mp.players.filter(function (p) {
+      return p.id === mp.me.id || p.online || now - (p.lastSeen || 0) < 15000;
+    });
+    if (mp.players.length !== before && S.screen === 'mp-lobby') renderLobby();
+    hostPublishLobby();
+  } else {
+    hostPublishSync();
+  }
+}
+function hostOnMessage(msg) {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host') return;
+  const now = Date.now();
+  if (msg.t === 'join') {
+    const id = typeof msg.f === 'string' ? msg.f.slice(0, 40) : '';
+    if (!id || id === mp.me.id) return;
+    let p = findPlayer(mp, id);
+    if (!p) {
+      if (mp.players.length >= MAX_PLAYERS) {
+        hostPublish({ t: 'deny', to: id, reason: 'full' });
+        return;
+      }
+      p = { id: id, name: cleanName(msg.name), color: colorFor(id), score: 0, correct: 0, online: true, lastSeen: now };
+      mp.players.push(p);
+      if (S.screen === 'mp-lobby') Sound.join();
+    } else {
+      p.name = cleanName(msg.name);
+      p.online = true;
+      p.lastSeen = now;
+    }
+    if (mp.state === 'lobby') {
+      hostPublishLobby();
+      if (S.screen === 'mp-lobby') renderLobby();
+    } else {
+      hostPublishSync();
+      if (mp.state === 'question') hostPublishProgress();
+    }
+  } else if (msg.t === 'hb') {
+    const p = findPlayer(mp, msg.f);
+    if (p) {
+      p.lastSeen = now;
+      if (!p.online) {
+        p.online = true;
+        if (mp.state === 'lobby') {
+          hostPublishLobby();
+          if (S.screen === 'mp-lobby') renderLobby();
+        }
+      }
+    }
+  } else if (msg.t === 'leave') {
+    const idx = mp.players.findIndex(function (x) { return x.id === msg.f; });
+    if (idx >= 0) {
+      if (mp.state === 'lobby') {
+        mp.players.splice(idx, 1);
+        hostPublishLobby();
+        if (S.screen === 'mp-lobby') renderLobby();
+      } else {
+        mp.players[idx].online = false;
+        hostPublishSync();
+      }
+    }
+  } else if (msg.t === 'answer') {
+    hostAcceptAnswer(msg);
+  }
+}
+function hostPublishProgress() {
+  const mp = S.mp;
+  if (!mp || mp.state !== 'question') return;
+  const total = mp.players.filter(function (p) { return p.online || p.id === mp.me.id; }).length;
+  const n = Object.keys(mp.answers).length;
+  hostPublish({ t: 'progress', idx: mp.idx, n: n, total: Math.max(total, n, 1) });
+}
+function maybeHostCountdownReveal() {
+  const mp = S.mp;
+  if (!mp || mp.state !== 'question') return;
+  const active = mp.players.filter(function (p) { return p.online || p.id === mp.me.id; });
+  if (!active.length) return;
+  for (const p of active) if (!mp.answers[p.id]) return;
+  clearTimeout(mp.timers.revealDelay);
+  mp.timers.revealDelay = setTimeout(function () {
+    if (S.mp === mp && mp.state === 'question') hostReveal();
+  }, 400);
+}
+function hostAcceptAnswer(msg) {
+  const mp = S.mp;
+  if (!mp || mp.state !== 'question' || !mp.q) return;
+  const p = findPlayer(mp, msg.f);
+  if (!p) return;
+  if (mp.answers[p.id]) return;
+  if (Number(msg.idx) !== mp.idx) return;
+  const elapsed = Date.now() - mp.qStartedAt;
+  if (elapsed > mp.q.timeMs + 1500) return;
+  let choice = Number(msg.choice);
+  if (!Number.isInteger(choice) || choice < 0 || choice >= mp.q.opts.length) choice = -1;
+  mp.answers[p.id] = { choice: choice, tMs: Math.max(0, Math.min(elapsed, mp.q.timeMs)) };
+  p.lastSeen = Date.now();
+  p.online = true;
+  hostPublishProgress();
+  updateMpStatus();
+  maybeHostCountdownReveal();
+}
+function hostReveal() {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host' || mp.state !== 'question' || !mp.q) return;
+  clearTimeout(mp.timers.question);
+  clearTimeout(mp.timers.revealDelay);
+  const correctIdx = mp.correctIdx;
+  const scores = mp.players.map(function (p) {
+    const ans = mp.answers[p.id];
+    let ok = false, delta = 0, choice = -1;
+    if (ans) {
+      choice = ans.choice;
+      if (choice === correctIdx) {
+        ok = true;
+        const rem = Math.max(0, mp.q.timeMs - ans.tMs);
+        delta = 100 + Math.round(50 * Math.min(1, rem / mp.q.timeMs));
+      }
+    }
+    if (ok) {
+      p.score = (p.score || 0) + delta;
+      p.correct = (p.correct || 0) + 1;
+    }
+    return {
+      id: p.id, name: p.name, color: p.color, score: p.score || 0,
+      delta: delta, ok: ok, choice: choice, correct: p.correct || 0
+    };
+  });
+  scores.sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name, 'ru'); });
+  mp.state = 'reveal';
+  mp.answers = {};
+  mp.reveal = { t: 'reveal', idx: mp.idx, total: mp.total, correctIdx: correctIdx, exp: mp.exp, scores: scores, timeMs: mp.q.timeMs };
+  mp.myAnswered = true;
+  hostPublish(mp.reveal);
+  applyRevealUI(mp.reveal, true);
+}
+function hostAskNext() {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host') return;
+  if (!mp.questions.length) return;
+  mp.idx++;
+  if (mp.idx >= mp.total) { hostFinish(); return; }
+  const item = mp.questions[mp.idx];
+  if (!item) { hostFinish(); return; }
+  mp.q = { qid: item.id, cat: item.cat, text: item.text, opts: item.opts.slice(), timeMs: MP_TIME_MS, idx: mp.idx, total: mp.total };
+  mp.correctIdx = item.correctIdx;
+  mp.exp = item.exp;
+  mp.answers = {};
+  mp.reveal = null;
+  mp.finish = null;
+  mp.state = 'question';
+  mp.qStartedAt = Date.now();
+  mp.myChoice = null;
+  mp.myAnswered = false;
+  mp.answeredCount = 0;
+  mp.playerTotal = mp.players.filter(function (p) { return p.online || p.id === mp.me.id; }).length;
+  hostPublish({
+    t: 'question', idx: mp.idx, total: mp.total, qid: item.id, cat: item.cat,
+    text: item.text, opts: item.opts.slice(), timeMs: MP_TIME_MS
+  });
+  if (S.screen !== 'game') showScreen('game');
+  renderMpQuestion();
+  startMpQuestionTimer(MP_TIME_MS);
+  clearTimeout(mp.timers.question);
+  mp.timers.question = setTimeout(function () {
+    if (S.mp === mp && mp.state === 'question') hostReveal();
+  }, MP_TIME_MS + 900);
+}
+function hostStartGame() {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host' || !mp.connected) return;
+  const catId = CAT_BY_ID[mp.cat] ? mp.cat : 'mix';
+  const pool = catId === 'mix' ? QUESTIONS.slice() : QUESTIONS.filter(function (q) { return q.cat === catId; });
+  const count = Math.max(1, Math.min(mp.count, pool.length));
+  mp.questions = sampleN(pool, count).map(prepareQuestion);
+  mp.total = mp.questions.length;
+  mp.idx = -1;
+  mp.players.forEach(function (p) { p.score = 0; p.correct = 0; });
+  mp.myScore = 0;
+  mp.finish = null;
+  mp.reveal = null;
+  mp.q = null;
+  mp.lobbySig = '';
+  Sound.click();
+  hostAskNext();
+}
+function hostFinish() {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host') return;
+  clearTimeout(mp.timers.question);
+  clearTimeout(mp.timers.revealDelay);
+  stopTimer();
+  mp.state = 'finish';
+  mp.q = null;
+  const scores = mp.players.map(function (p) {
+    return { id: p.id, name: p.name, color: p.color, score: p.score || 0, correct: p.correct || 0 };
+  }).sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name, 'ru'); });
+  mp.finish = { t: 'finish', total: mp.total, cat: mp.cat, count: mp.questions.length, scores: scores };
+  hostPublish(mp.finish);
+  renderMpResult(mp.finish, true);
+  showScreen('result');
+}
+function hostPlayAgain() {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'host') return;
+  mp.players.forEach(function (p) { p.score = 0; p.correct = 0; });
+  mp.questions = [];
+  mp.idx = -1;
+  mp.total = 0;
+  mp.q = null;
+  mp.reveal = null;
+  mp.finish = null;
+  mp.state = 'lobby';
+  mp.myScore = 0;
+  mp.answers = {};
+  hostPublishLobby();
+  renderLobby();
+  showScreen('mp-lobby');
+}
+function hostCloseRoom() {
+  const mp = S.mp;
+  if (!mp) { showScreen('home'); return; }
+  if (mp.closing) return;
+  mp.closing = true;
+  try { hostPublish({ t: 'closed' }); } catch (e) {}
+  setTimeout(function () {
+    if (S.mp === mp) {
+      resetMp();
+      stopTimer();
+      showScreen('home');
+      refreshHome();
+    }
+  }, 120);
+}
+
+/* ==================== мультиплеер: игрок ==================== */
+function sanitizePlayers(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr.slice(0, MAX_PLAYERS + 2).map(function (p) {
+    const id = String((p && p.id) || '').slice(0, 40);
+    return {
+      id: id,
+      name: cleanName(p && p.name),
+      color: safeColor(p && p.color),
+      score: Number(p && p.score) || 0,
+      correct: Number(p && p.correct) || 0,
+      online: !(p && p.online === false)
+    };
+  }).filter(function (p) { return !!p.id; });
+}
+function guestOnMessage(msg) {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'guest') return;
+  if (mp.hostId && msg.f !== mp.hostId) return;
+  if (!mp.hostId && msg.f) mp.hostId = msg.f;
+  mp.hostLastSeen = Date.now();
+  switch (msg.t) {
+    case 'deny':
+      if (msg.to === mp.me.id) {
+        toast('Комната заполнена — в ней уже ' + MAX_PLAYERS + ' игроков');
+        resetMp();
+        setEntryBusy(false);
+        showScreen('mp-entry');
+      }
+      break;
+    case 'lobby':
+      guestApplyLobby(msg);
+      break;
+    case 'question':
+      guestApplyQuestion(msg, 0);
+      break;
+    case 'progress':
+      if (Number(msg.idx) === mp.idx) {
+        mp.answeredCount = Number(msg.n) || 0;
+        mp.playerTotal = Number(msg.total) || mp.playerTotal;
+        updateMpStatus();
+      }
+      break;
+    case 'reveal':
+      guestApplyReveal(msg);
+      break;
+    case 'finish':
+      guestApplyFinish(msg);
+      break;
+    case 'sync':
+      guestApplySync(msg);
+      break;
+    case 'closed':
+      toast('Ведущий закрыл комнату');
+      mpLeaveToHome(true);
+      break;
+  }
+}
+function guestApplyLobby(msg) {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'guest') return;
+  mp.hostId = msg.f || mp.hostId;
+  const ps = sanitizePlayers(msg.players);
+  if (ps.length) mp.players = ps;
+  if (msg.cat && CAT_BY_ID[msg.cat]) mp.cat = msg.cat;
+  if (msg.count) mp.count = Number(msg.count) || mp.count;
+  const first = !mp.joined;
+  mp.joined = true;
+  clearTimeout(mp.timers.join);
+  if (first) {
+    setEntryBusy(false);
+    Sound.join();
+  }
+  if (mp.state !== 'lobby' || S.screen !== 'mp-lobby') {
+    stopTimer();
+    mp.state = 'lobby';
+    mp.q = null;
+    mp.reveal = null;
+    mp.finish = null;
+    mp.myAnswered = false;
+    showScreen('mp-lobby');
+  }
+  renderLobby();
+}
+function guestApplyQuestion(msg, remainingMs) {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'guest') return;
+  const q = sanitizeQuestion(msg);
+  if (!q) return;
+  if (mp.state === 'reveal' && mp.reveal && mp.reveal.idx === q.idx) return;
+  if (mp.state === 'question' && mp.q && mp.idx === q.idx && mp.q.qid === q.qid) {
+    if (!remainingMs) return;
+    mp.answeredCount = Number(msg.answered) || mp.answeredCount;
+    mp.playerTotal = Number(msg.needed) || mp.playerTotal;
+    updateMpStatus();
+    return;
+  }
+  mp.idx = q.idx;
+  mp.total = q.total;
+  mp.state = 'question';
+  mp.q = q;
+  mp.reveal = null;
+  mp.finish = null;
+  mp.answeredCount = Number(msg.answered) || 0;
+  mp.playerTotal = Number(msg.needed) || mp.players.filter(function (p) { return p.online; }).length || mp.players.length || 1;
+  mp.myScore = currentScoreFromPlayers(mp.me.id);
+  if (S.screen !== 'game') showScreen('game');
+  renderMpQuestion();
+  startMpQuestionTimer(Math.max(500, Number(remainingMs) || q.timeMs));
+}
+function guestApplyReveal(msg) {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'guest') return;
+  if (Number(msg.idx) !== mp.idx) return;
+  if (mp.reveal && mp.reveal.idx === Number(msg.idx)) return;
+  if (!mp.q) return;
+  const correctIdx = Number(msg.correctIdx);
+  if (!Number.isInteger(correctIdx) || correctIdx < 0 || correctIdx >= mp.q.opts.length) return;
+  const scores = Array.isArray(msg.scores) ? msg.scores.slice(0, MAX_PLAYERS + 2).map(function (s) {
+    return {
+      id: String((s && s.id) || ''), name: cleanName(s && s.name), color: safeColor(s && s.color),
+      score: Number(s && s.score) || 0, delta: Number(s && s.delta) || 0,
+      ok: !!(s && s.ok), choice: (s && typeof s.choice === 'number') ? s.choice : -1,
+      correct: Number(s && s.correct) || 0
+    };
+  }) : [];
+  mp.state = 'reveal';
+  mp.answers = {};
+  mp.reveal = {
+    idx: mp.idx, total: mp.total, correctIdx: correctIdx,
+    exp: String(msg.exp || ''), scores: scores, timeMs: Number(msg.timeMs) || mp.q.timeMs
+  };
+  if (S.screen !== 'game') showScreen('game');
+  applyRevealUI(mp.reveal, false);
+}
+function guestApplyFinish(msg) {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'guest') return;
+  if (mp.state === 'finish') return;
+  const scores = Array.isArray(msg.scores) ? msg.scores.slice(0, MAX_PLAYERS + 2).map(function (s) {
+    return {
+      id: String((s && s.id) || ''), name: cleanName(s && s.name), color: safeColor(s && s.color),
+      score: Number(s && s.score) || 0, correct: Number(s && s.correct) || 0
+    };
+  }) : [];
+  mp.state = 'finish';
+  mp.q = null;
+  stopTimer();
+  mp.finish = {
+    total: Number(msg.total) || mp.total || 0,
+    cat: String(msg.cat || 'mix'),
+    count: Number(msg.count) || mp.total || 0,
+    scores: scores
+  };
+  renderMpResult(mp.finish, false);
+  showScreen('result');
+  Sound.win();
+  const myIdx = scores.findIndex(function (s) { return s.id === mp.me.id; });
+  if (myIdx >= 0 && myIdx < 3) launchConfetti();
+}
+function guestApplySync(msg) {
+  const mp = S.mp;
+  if (!mp || mp.role !== 'guest') return;
+  if (msg.state === 'lobby') {
+    guestApplyLobby(msg);
+  } else if (msg.state === 'question') {
+    const ps = sanitizePlayers(msg.players);
+    if (ps.length) mp.players = ps;
+    if (mp.state === 'question' && mp.q && mp.idx === Number(msg.idx)) {
+      mp.answeredCount = Number(msg.answered) || mp.answeredCount;
+      mp.playerTotal = Number(msg.needed) || mp.playerTotal;
+      updateMpStatus();
+      return;
+    }
+    if (mp.state === 'reveal' && mp.reveal && mp.reveal.idx === Number(msg.idx)) return;
+    guestApplyQuestion(msg, Number(msg.remainingMs) || 0);
+  } else if (msg.state === 'reveal') {
+    const ps = sanitizePlayers(msg.players);
+    if (ps.length) mp.players = ps;
+    if (mp.reveal && mp.reveal.idx === Number(msg.idx)) return;
+    if (mp.state === 'finish') return;
+    if (!mp.q || mp.idx !== Number(msg.idx)) {
+      const q = sanitizeQuestion(msg.q);
+      if (q) {
+        mp.q = q;
+        mp.idx = q.idx;
+        mp.total = q.total;
+      }
+    }
+    guestApplyReveal(msg);
+  } else if (msg.state === 'finish') {
+    guestApplyFinish(msg);
+  }
+}
+function startGuestLoop() {
+  const mp = S.mp;
+  if (!mp) return;
+  clearInterval(mp.timers.hb);
+  mp.timers.hb = setInterval(function () {
+    const m = S.mp;
+    if (m !== mp || mp.leaving) return;
+    if (!mp.connected) { updateConn(); return; }
+    if (mp.joined) {
+      sendGuest({ t: 'hb' });
+      const silent = Date.now() - mp.hostLastSeen;
+      if (silent > 10000 && silent < 26000) sendGuest({ t: 'join', name: mp.me.name });
+      if (silent > 28000) {
+        toast('Ведущий отключился или закрыл комнату');
+        mpLeaveToHome(true);
+        return;
+      }
+    }
+    updateConn();
+  }, 2600);
+  updateConn();
+}
+async function joinRoom() {
+  const code = normalizeCode(el.mpCodeInput.value);
+  el.mpCodeInput.value = code;
+  if (code.length !== 5) { setEntryError('Код комнаты состоит из 5 символов'); return; }
+  const name = readName();
+  if (!name) return;
+  resetMp();
+  clearEntryMessages();
+  S.mp = freshMp('guest', code, name);
+  const mp = S.mp;
+  mp.joined = false;
+  setEntryBusy(true);
+  const ok = await openRoomConnection(false);
+  if (S.mp !== mp) return;
+  if (!ok) {
+    setEntryBusy(false);
+    setEntryError('Не удалось подключиться к сети. Проверь интернет и попробуй ещё раз.');
+    resetMp();
+    return;
+  }
+  startGuestLoop();
+  clearTimeout(mp.timers.join);
+  mp.timers.join = setTimeout(function () {
+    if (S.mp !== mp || mp.joined) return;
+    setEntryBusy(false);
+    setEntryError('Комната ' + mp.room + ' не найдена или ведущий не в сети. Проверь код и попробуй снова.');
+    resetMp();
+  }, 8000);
+}
+function mpLeaveToHome(silent) {
+  const mp = S.mp;
+  if (mp && mp.role === 'guest' && !silent) sendGuest({ t: 'leave' });
+  resetMp();
+  stopTimer();
+  showScreen('home');
+  refreshHome();
+  if (!silent) toast('Ты вышел из комнаты');
+}
+
+
+/* ==================== лобби ==================== */
+function renderLobby() {
+  const mp = S.mp;
+  if (!mp) return;
+  el.lobbyCode.textContent = mp.room;
+  el.lobbyRole.textContent = mp.role === 'host' ? 'Ведущий' : 'Игрок';
+  el.lobbyHostPanel.classList.toggle('hidden', mp.role !== 'host');
+  el.lobbyGuestPanel.classList.toggle('hidden', mp.role === 'host');
+  el.lobbyCount.textContent = String(mp.players.length);
+  const hostId = mp.role === 'host' ? mp.me.id : (mp.hostId || '');
+  const sig = mp.role + '|' + hostId + '|' + mp.me.id + '|' + mp.players.map(function (p) {
+    return p.id + ':' + p.name + ':' + (p.online === false ? '0' : '1');
+  }).join(',');
+  if (sig !== mp.lobbySig) {
+    mp.lobbySig = sig;
+    el.lobbyPlayers.innerHTML = '';
+    if (!mp.players.length) {
+      const d = document.createElement('div');
+      d.className = 'lobby-empty';
+      d.textContent = 'Пока никого. Отправь друзьям код или ссылку!';
+      el.lobbyPlayers.appendChild(d);
+    } else {
+      mp.players.forEach(function (p) {
+        const pill = document.createElement('div');
+        pill.className = 'player-pill' + (p.id === mp.me.id ? ' me' : '') + (p.online === false ? ' offline' : '');
+        pill.innerHTML = avatarHtml(p.name, p.color) +
+          '<span class="pname">' + esc(p.name) + '</span>' +
+          (p.id === hostId ? '<span class="player-tag">ведущий</span>' : '');
+        el.lobbyPlayers.appendChild(pill);
+      });
+    }
+  }
+  if (mp.role === 'host') {
+    el.startMp.disabled = !mp.connected;
+    if (el.hostCat.value !== mp.cat) el.hostCat.value = mp.cat;
+    if (String(el.hostCount.value) !== String(mp.count)) el.hostCount.value = String(mp.count);
+  }
+  updateConn();
+}
+
+/* ==================== результат мультиплеера ==================== */
+function renderMpResult(finish, isHost) {
+  const mp = S.mp;
+  const scores = finish.scores || [];
+  const total = finish.total || finish.count || 0;
+  const myId = mp ? mp.me.id : '';
+  let myIdx = -1;
+  for (let i = 0; i < scores.length; i++) if (scores[i].id === myId) { myIdx = i; break; }
+  const my = myIdx >= 0 ? scores[myIdx] : null;
+  const cat = CAT_BY_ID[finish.cat] || null;
+  const top3 = scores.slice(0, 3);
+  const order = top3.length >= 3 ? [1, 0, 2] : (top3.length === 2 ? [1, 0] : [0]);
+  let podiumHtml = '';
+  if (top3.length) {
+    podiumHtml = '<div class="podium">' + order.map(function (i) {
+      const s = top3[i];
+      if (!s) return '';
+      const place = i + 1;
+      return '<div class="podium-col p' + place + '">' + avatarHtml(s.name, s.color) +
+        '<div class="podium-name">' + esc(s.name) + '</div>' +
+        '<div class="podium-score">' + (s.score || 0) + ' очк.</div>' +
+        '<div class="podium-bar">' + place + '</div></div>';
+    }).join('') + '</div>';
+  }
+  const rowsHtml = scores.map(function (s, i) {
+    return '<div class="finish-row' + (s.id === myId ? ' me' : '') + '">' +
+      '<span class="finish-rank">' + (i + 1) + '</span>' + avatarHtml(s.name, s.color) +
+      '<span class="finish-name">' + esc(s.name) + '</span>' +
+      '<span class="finish-correct">' + (s.correct || 0) + ' из ' + total + '</span>' +
+      '<span class="finish-score">' + (s.score || 0) + '</span>' +
+    '</div>';
+  }).join('');
+  const myText = my ? ('Твой результат: ' + (myIdx + 1) + ' место, ' + (my.score || 0) + ' ' + plural(my.score || 0, ['очко', 'очка', 'очков']) + ', ' + (my.correct || 0) + ' ' + plural(my.correct || 0, ['верный ответ', 'верных ответа', 'верных ответов']) + '.') : '';
+  S.shareText = my
+    ? ('Мой результат в БрейнБум: ' + (my.score || 0) + ' очков и ' + (myIdx + 1) + ' место из ' + scores.length + '! Попробуй и ты:')
+    : 'Сыграй в БрейнБум с друзьями!';
+  el.resultBody.innerHTML =
+    '<div class="result-card">' +
+      '<div class="result-eyebrow">Комната ' + esc(mp ? mp.room : '') + ' · ' + (cat ? esc(cat.name) : 'Квиз') + '</div>' +
+      '<h2 class="result-grade' + (myIdx === 0 ? ' record' : '') + '">' + (myIdx === 0 ? 'Победа!' : 'Игра завершена') + '</h2>' +
+      (myText ? '<p class="result-sub">' + esc(myText) + '</p>' : '') +
+      podiumHtml +
+      '<div class="finish-table">' + rowsHtml + '</div>' +
+      '<div class="result-actions">' +
+        (isHost
+          ? '<button class="btn btn-primary" data-action="mp-again" type="button">Сыграть ещё</button>'
+          : '<span class="wait-host">Ждём, пока ведущий начнёт новый раунд…</span>') +
+        '<button class="btn btn-ghost" data-action="share" type="button">Поделиться</button>' +
+        '<button class="btn btn-ghost" data-action="home" type="button">' + (isHost ? 'Закрыть комнату' : 'Выйти') + '</button>' +
+      '</div>' +
+    '</div>';
+  if (isHost) {
+    Sound.win();
+    if (myIdx >= 0 && myIdx < 3) launchConfetti();
+  }
+}
+
+/* ==================== экран входа в комнату ==================== */
+function setEntryError(text) {
+  if (!el.entryError) return;
+  el.entryError.textContent = text || '';
+  el.entryError.classList.toggle('hidden', !text);
+}
+function clearEntryMessages() { setEntryError(''); }
+function setEntryBusy(busy) {
+  el.btnCreate.disabled = !!busy;
+  el.btnJoin.disabled = !!busy;
+  el.btnJoin.textContent = busy ? 'Подключение…' : 'Войти';
+  el.mpCodeInput.disabled = !!busy;
+  el.mpName.disabled = !!busy;
+}
+function readName() {
+  const raw = el.mpName.value;
+  if (!String(raw || '').trim()) {
+    setEntryError('Сначала введи имя');
+    try { el.mpName.focus(); } catch (e) {}
+    return '';
+  }
+  const name = cleanName(raw);
+  el.mpName.value = name;
+  S.profile.name = name;
+  saveProfile();
+  return name;
+}
+function populateSelects() {
+  el.hostCat.innerHTML = '';
+  CATS.forEach(function (c) {
+    const o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = c.name;
+    el.hostCat.appendChild(o);
+  });
+  el.hostCount.innerHTML = '';
+  COUNT_OPTIONS.forEach(function (n) {
+    const o = document.createElement('option');
+    o.value = String(n);
+    o.textContent = String(n);
+    el.hostCount.appendChild(o);
+  });
+}
+
+/* ==================== выход из игры ==================== */
+function onExitGame() {
+  if (S.mp) {
+    const mp = S.mp;
+    if (mp.role === 'host') {
+      if (!confirm('Закрыть комнату и выйти из игры? Все игроки выйдут.')) return;
+      hostCloseRoom();
+    } else {
+      if (!confirm('Выйти из комнаты? Твой результат останется у остальных.')) return;
+      mpLeaveToHome();
+    }
+    return;
+  }
+  if (S.solo) {
+    if (!confirm('Выйти из игры? Результат не сохранится.')) return;
+    stopTimer();
+    S.solo = null;
+    showScreen('home');
+    return;
+  }
+  showScreen('home');
+}
+function onKeydown(ev) {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (S.screen !== 'game') return;
+  const k = ev.key;
+  if (k >= '1' && k <= '4') {
+    const idx = Number(k) - 1;
+    const btns = optionBtns();
+    if (btns[idx] && !btns[idx].disabled) {
+      btns[idx].click();
+      ev.preventDefault();
+    }
+  } else if (k === 'Enter' || k === ' ') {
+    if (document.activeElement === el.gameNext) return;
+    if (!el.feedback.classList.contains('hidden') && !el.gameNext.classList.contains('hidden') && !el.gameNext.disabled) {
+      ev.preventDefault();
+      el.gameNext.click();
+    }
+  }
+}
+function onUnload() {
+  const mp = S.mp;
+  if (!mp) return;
+  try {
+    if (mp.client && mp.connected) {
+      if (mp.role === 'host') mp.client.publish(mp.topic, JSON.stringify({ t: 'closed', f: mp.me.id }));
+      else mp.client.publish(mp.topic, JSON.stringify({ t: 'leave', f: mp.me.id }));
+    }
+  } catch (e) {}
+}
+
+/* ==================== инициализация ==================== */
+function cacheEls() {
+  el.screens = {
+    home: byId('screen-home'), cats: byId('screen-cats'), game: byId('screen-game'),
+    result: byId('screen-result'), 'mp-entry': byId('screen-mp-entry'), 'mp-lobby': byId('screen-mp-lobby')
+  };
+  el.confetti = byId('confetti');
+  el.soundToggle = byId('sound-toggle');
+  el.sndOn = document.querySelector('#sound-toggle .snd-on');
+  el.sndOff = document.querySelector('#sound-toggle .snd-off');
+  el.statGames = byId('stat-games');
+  el.statBest = byId('stat-best');
+  el.statAcc = byId('stat-acc');
+  el.btnSolo = byId('btn-solo');
+  el.btnMp = byId('btn-mp');
+  el.countPills = byId('count-pills');
+  el.timePills = byId('time-pills');
+  el.catGrid = byId('cat-grid');
+  el.gameExit = byId('game-exit');
+  el.gameCat = byId('game-cat');
+  el.gameRoom = byId('game-room');
+  el.gameScore = byId('game-score');
+  el.gameProgress = byId('game-progress');
+  el.gameCounter = byId('game-counter');
+  el.gameStreak = byId('game-streak');
+  el.gameQuestion = byId('game-question');
+  el.timerWrap = byId('timer-wrap');
+  el.timerRing = byId('timer-ring');
+  el.timerNum = byId('timer-num');
+  el.options = byId('game-options');
+  el.hints = byId('game-hints');
+  el.hintFifty = byId('hint-fifty');
+  el.hintFiftyCount = byId('hint-fifty-count');
+  el.hintTime = byId('hint-time');
+  el.hintTimeCount = byId('hint-time-count');
+  el.mpStatus = byId('game-mpstatus');
+  el.feedback = byId('game-feedback');
+  el.feedbackHead = byId('feedback-head');
+  el.feedbackPoints = byId('feedback-points');
+  el.feedbackAnswer = byId('feedback-answer');
+  el.feedbackFact = byId('feedback-fact');
+  el.gameStandings = byId('game-standings');
+  el.waitHost = byId('wait-host');
+  el.gameNext = byId('game-next');
+  el.resultBody = byId('result-body');
+  el.mpName = byId('mp-name');
+  el.btnCreate = byId('btn-create');
+  el.mpCodeInput = byId('mp-code-input');
+  el.btnJoin = byId('btn-join');
+  el.entryHint = byId('entry-hint');
+  el.entryError = byId('entry-error');
+  el.lobbyBack = byId('lobby-back');
+  el.lobbyRole = byId('lobby-role');
+  el.lobbyCode = byId('lobby-code');
+  el.copyCode = byId('copy-code');
+  el.copyLink = byId('copy-link');
+  el.lobbyCount = byId('lobby-count');
+  el.lobbyPlayers = byId('lobby-players');
+  el.lobbyHostPanel = byId('lobby-host-panel');
+  el.hostCat = byId('host-cat');
+  el.hostCount = byId('host-count');
+  el.startMp = byId('start-mp');
+  el.lobbyGuestPanel = byId('lobby-guest-panel');
+  el.lobbyStatus = byId('lobby-status');
+  el.lobbyDot = byId('lobby-dot');
+  el.lobbyStatusText = byId('lobby-status-text');
+  el.toast = byId('toast');
+}
+function bindEvents() {
+  el.soundToggle.addEventListener('click', function () {
+    S.profile.sound = !S.profile.sound;
+    saveProfile();
+    refreshHome();
+    Sound.init();
+    if (S.profile.sound) Sound.click();
+  });
+  el.btnSolo.addEventListener('click', function () { Sound.init(); Sound.click(); showScreen('cats'); });
+  el.btnMp.addEventListener('click', function () {
+    Sound.click();
+    clearEntryMessages();
+    if (!el.mpName.value && S.profile.name) el.mpName.value = S.profile.name;
+    showScreen('mp-entry');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (b) {
+    b.addEventListener('click', function () {
+      Sound.click();
+      showScreen(b.getAttribute('data-back') || 'home');
+    });
+  });
+  el.gameExit.addEventListener('click', onExitGame);
+  el.gameNext.addEventListener('click', function () {
+    if (S.mp) {
+      if (S.mp.role === 'host' && S.mp.state === 'reveal') {
+        if (S.mp.idx + 1 >= S.mp.total) hostFinish(); else hostAskNext();
+      }
+      return;
+    }
+    if (S.solo) soloNext();
+  });
+  el.hintFifty.addEventListener('click', useFifty);
+  el.hintTime.addEventListener('click', useTime);
+  el.mpName.addEventListener('change', function () {
+    if (el.mpName.value.trim()) {
+      S.profile.name = cleanName(el.mpName.value);
+      el.mpName.value = S.profile.name;
+      saveProfile();
+    }
+  });
+  el.btnCreate.addEventListener('click', createRoom);
+  el.btnJoin.addEventListener('click', joinRoom);
+  el.mpCodeInput.addEventListener('input', function () {
+    const clean = normalizeCode(el.mpCodeInput.value);
+    if (el.mpCodeInput.value !== clean) el.mpCodeInput.value = clean;
+  });
+  el.mpCodeInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); joinRoom(); }
+  });
+  el.mpName.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      if (normalizeCode(el.mpCodeInput.value).length === 5) joinRoom(); else createRoom();
+    }
+  });
+  el.copyCode.addEventListener('click', function () {
+    const mp = S.mp;
+    if (!mp) return;
+    copyText(mp.room).then(function (ok) { toast(ok ? 'Код скопирован: ' + mp.room : 'Не удалось скопировать'); });
+  });
+  el.copyLink.addEventListener('click', function () {
+    const mp = S.mp;
+    if (!mp) return;
+    copyText(roomLink(mp.room)).then(function (ok) { toast(ok ? 'Ссылка-приглашение скопирована' : 'Не удалось скопировать'); });
+  });
+  el.lobbyBack.addEventListener('click', function () {
+    const mp = S.mp;
+    if (!mp) { showScreen('home'); return; }
+    if (mp.role === 'host') {
+      if (!confirm('Закрыть комнату? Все игроки выйдут из лобби.')) return;
+      hostCloseRoom();
+    } else {
+      if (!confirm('Выйти из комнаты?')) return;
+      mpLeaveToHome();
+    }
+  });
+  el.startMp.addEventListener('click', hostStartGame);
+  el.hostCat.addEventListener('change', function () {
+    const mp = S.mp;
+    if (!mp || mp.role !== 'host') return;
+    mp.cat = CAT_BY_ID[el.hostCat.value] ? el.hostCat.value : 'mix';
+    hostPublishLobby();
+  });
+  el.hostCount.addEventListener('change', function () {
+    const mp = S.mp;
+    if (!mp || mp.role !== 'host') return;
+    const n = parseInt(el.hostCount.value, 10);
+    mp.count = COUNT_OPTIONS.indexOf(n) >= 0 ? n : 10;
+    hostPublishLobby();
+  });
+  el.resultBody.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+    if (action === 'again') {
+      if (S.lastSolo) startSolo(S.lastSolo.catId);
+    } else if (action === 'share') {
+      shareResult();
+    } else if (action === 'mp-again') {
+      hostPlayAgain();
+    } else if (action === 'home') {
+      if (S.mp) { if (S.mp.role === 'host') hostCloseRoom(); else mpLeaveToHome(); }
+      else showScreen('home');
+    }
+  });
+  document.addEventListener('keydown', onKeydown);
+  document.addEventListener('pointerdown', function once() {
+    Sound.init();
+    document.removeEventListener('pointerdown', once);
+  });
+  window.addEventListener('beforeunload', onUnload);
+  window.addEventListener('pagehide', onUnload);
+}
+function init() {
+  cacheEls();
+  S.profile = loadProfile();
+  S.setup = { count: S.profile.count, time: S.profile.time };
+  renderCategoryGrid();
+  renderSetupPills();
+  populateSelects();
+  refreshHome();
+  el.mpName.value = S.profile.name || '';
+  bindEvents();
+  let roomParam = '';
+  try {
+    const params = new URLSearchParams(location.search);
+    roomParam = normalizeCode(params.get('room') || '');
+  } catch (e) { roomParam = ''; }
+  if (roomParam.length === 5) {
+    el.mpCodeInput.value = roomParam;
+    el.entryHint.textContent = 'Тебя пригласили в комнату ' + roomParam + '. Введи имя и нажми «Войти».';
+    el.entryHint.classList.remove('hidden');
+    showScreen('mp-entry');
+    setTimeout(function () { try { el.mpName.focus(); } catch (e) {} }, 60);
+  } else {
+    showScreen('home');
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+
+</script>
+</body>
+</html>
